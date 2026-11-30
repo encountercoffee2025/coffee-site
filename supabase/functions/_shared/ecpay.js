@@ -52,6 +52,7 @@ export async function paymentForm(order, tradeNo, cfg, urls, now = new Date()) {
   const frozen = order.frozenShipping || 0;
   if (order.shipping - frozen) names.push('運費 x 1');
   if (frozen) names.push('冷凍運費 x 1');
+  if (order.discount) names.push(`折價券 ${clean(order.coupon?.code || '')} 折抵 ${order.discount} 元 x 1`);
   let itemName = names.join('#');
   if (itemName.length > 200) itemName = itemName.slice(0, 197) + '...';
   const fields = {

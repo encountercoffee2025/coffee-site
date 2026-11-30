@@ -967,4 +967,51 @@ await check('lookup B: limits 3 emails per address and 5 per visitor per hour', 
   assert.ok(!JSON.stringify(tables.rate_events).includes('example.com'), 'addresses are stored only as hashes');
 });
 
+// ===== 折價券 =====
+const couponFrom = (ip, body, env = ENV) => handleCheckout(new Request('https://demo.supabase.co/functions/v1/checkout', { method: 'POST', headers: { origin: 'https://encountercoffee2025.com', 'content-type': 'application/json', 'cf-connecting-ip': ip }, body: JSON.stringify(withStore(body)) }), env);
+const coupon = (code, rest = {}) => ({ code, type: 'amount', value: 100, maxOff: 0, minSpend: 0, start: '', end: '', limit: 0, once: false, active: true, note: '', uses: [], ...rest });
+const couponsNow = () => (tables.site_private.find(r => r.id === 'main')?.data.coupons) ?? tables.site_state[0].data.coupons;
+
+await check('coupons: preview and order are priced by the server, codes never reach the public catalog, cancelling returns the use', async () => {
+  reset();
+  tables.site_state[0].data.coupons = [coupon('WELCOME100'), coupon('ONCE50', { value: 50, once: true }), coupon('SHIP', { type: 'shipping', value: 0 })];
+  const cart = [{ productId: 'guji', sku: 'guji-200', quantity: 1 }, { kind: 'treat', treatId: 'financier', quantity: 1 }];
+  const prev = await (await couponFrom('198.51.100.9', { action: 'coupon', coupon: ' welcome100 ', cart, delivery: '711' })).json();
+  const coffee = seed.products.find(p => p.id === 'guji').variants[0].price;
+  assert.equal(prev.code, 'WELCOME100'); assert.equal(prev.discount, Math.min(100, coffee)); assert.equal(prev.total, prev.subtotal + prev.shipping - prev.discount);
+  const bad = await couponFrom('198.51.100.9', { action: 'coupon', coupon: 'NOPE', cart, delivery: '711' });
+  assert.equal(bad.status, 400); assert.match((await bad.json()).error, /無效/);
+  const created = await (await post({ action: 'create', cart, customer, delivery: '711', coupon: 'WELCOME100', discount: 99999, total: 1 }, MAIL_ENV)).json();
+  const row = tables.orders.find(o => o.id === created.orderId);
+  assert.equal(row.data.discount, prev.discount, 'browser-sent amounts are ignored'); assert.equal(created.total, row.data.subtotal + row.data.shipping - row.data.discount);
+  assert.equal(row.data.coupon.code, 'WELCOME100');
+  assert.ok(!JSON.stringify(tables.site_state[0].data).includes('WELCOME100'), 'public catalog has no coupon codes');
+  assert.equal(couponsNow().find(c => c.code === 'WELCOME100').uses.length, 1);
+  await ecpay(paidNotice(created.orderId, created.total), 'notify', MAIL_ENV);
+  assert.equal(tables.orders.find(o => o.id === created.orderId).data.payment, 'paid', 'ECPay amount matches the discounted total');
+  const view = await buyerView(created.orderId, created.token, MAIL_ENV);
+  assert.equal(view.discount, prev.discount); assert.equal(view.couponCode, 'WELCOME100');
+  const mail = sent.find(m => m.host === 'api.resend.com' && JSON.stringify(m.body).includes('折價券'));
+  assert.ok(mail, 'confirmation email shows the coupon line');
+  // 每位顧客限用一次：同一支手機再用就被擋；未付款逾時取消後次數退回
+  const first = await (await post({ action: 'create', cart, customer, delivery: '711', coupon: 'ONCE50' })).json();
+  const again = await post({ action: 'create', cart, customer: { ...customer, email: 'other@example.com' }, delivery: '711', coupon: 'ONCE50' });
+  assert.equal(again.status, 400); assert.match((await again.json()).error, /限用一次/);
+  age(tables.orders.find(o => o.id === first.orderId), 31);
+  await sweep();
+  assert.equal(couponsNow().find(c => c.code === 'ONCE50').uses.length, 0, 'expired unpaid order frees the coupon');
+  assert.equal((await post({ action: 'create', cart, customer, delivery: '711', coupon: 'ONCE50' })).status, 200);
+  // 免運券：運費歸零
+  const ship = await (await couponFrom('198.51.100.9', { action: 'coupon', coupon: 'SHIP', cart: [{ productId: 'guji', sku: 'guji-200', quantity: 1 }], delivery: 'home' })).json();
+  assert.equal(ship.discount, ship.shipping); assert.equal(ship.total, ship.subtotal);
+});
+
+await check('coupons: preview is limited to 30 tries per visitor in 10 minutes', async () => {
+  reset();
+  const cart = [{ productId: 'guji', sku: 'guji-200', quantity: 1 }];
+  for (let i = 0; i < 30; i++) assert.equal((await couponFrom('203.0.113.77', { action: 'coupon', coupon: 'GUESS' + i, cart, delivery: '711' })).status, 400);
+  const blocked = await couponFrom('203.0.113.77', { action: 'coupon', coupon: 'GUESS', cart, delivery: '711' });
+  assert.equal(blocked.status, 429); assert.match((await blocked.json()).error, /10 分鐘/);
+});
+
 console.log(`${results.length} server checks passed`);

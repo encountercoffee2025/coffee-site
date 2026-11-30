@@ -31,6 +31,7 @@ export function customerEmail(o, site, link) {
 <table style="width:100%;border-collapse:collapse;font-size:14px">${rows}
 ${o.shipping - (o.frozenShipping || 0) || !o.frozenShipping ? `<tr><td style="padding:8px 0">運費（${escapeHTML(deliveryLabel(o.delivery))}）</td><td></td><td style="text-align:right">${money(o.shipping - (o.frozenShipping || 0))}</td></tr>` : ''}
 ${o.frozenShipping ? `<tr><td style="padding:8px 0">冷凍運費</td><td></td><td style="text-align:right">${money(o.frozenShipping)}</td></tr>` : ''}
+${o.discount ? `<tr><td style="padding:8px 0">折價券 ${escapeHTML(o.coupon?.code || '')}</td><td></td><td style="text-align:right">−${money(o.discount)}</td></tr>` : ''}
 <tr><td style="padding:8px 0;font-weight:600">合計</td><td></td><td style="text-align:right;font-weight:600">${money(o.total)}</td></tr></table>
 <p>收件資訊：${escapeHTML(o.customer.name)}・${escapeHTML(o.customer.phone)}<br>${escapeHTML(deliveryLabel(o.delivery))}：${escapeHTML(o.customer.address)}</p>
 ${o.customerNote ? `<p>備註：${escapeHTML(o.customerNote)}</p>` : ''}

@@ -1,5 +1,5 @@
 // 兩個 Edge Function 的處理邏輯（index.ts 只負責把請求交給這裡，Node 測試也直接呼叫這裡）。
-import { placeOrder, newOrderId, newToken, publicOrder, splitCatalog, mergeCatalog, cancelOrders, buyerCancelBlock } from './core.js';
+import { placeOrder, previewCoupon, newOrderId, newToken, publicOrder, splitCatalog, mergeCatalog, cancelOrders, buyerCancelBlock } from './core.js';
 import { ecpayConfig, mapConfig, paymentForm, periodicForm, cancelPeriod, verifyMac, paymentTypeLabel, refundCredit, inCloseWindow } from './ecpay.js';
 import { newSubscription, periodOrder, publicSubscription, addMonths, taipeiDate } from './subscription.js';
 import { notifyOwner, notifyPaid, notifyShipped, notifyOrderList } from './notify.js';
@@ -211,7 +211,7 @@ async function secretHash(value, env) {
 }
 // 手機比對：只看數字，+886 開頭視為 0
 const phoneDigits = v => { const d = String(v ?? '').replace(/\D/g, ''); return d.startsWith('886') ? '0' + d.slice(3) : d };
-const LOOKUP_MAX = 10, LOOKUP_MINUTES = 10, MAIL_IP_MAX = 5, MAIL_TO_MAX = 3, MAIL_MINUTES = 60;
+const COUPON_MAX = 30, COUPON_MINUTES = 10, LOOKUP_MAX = 10, LOOKUP_MINUTES = 10, MAIL_IP_MAX = 5, MAIL_TO_MAX = 3, MAIL_MINUTES = 60;
 
 // 查詢訂單 A：訂單編號＋下單手機 → 回傳進度頁需要的查詢碼
 export async function lookupOrder(req, env, D, body) {
@@ -351,6 +351,15 @@ export async function handleCheckout(req, env) {
 
     // 查詢訂單（顧客用，不需登入；有次數限制）
     if (body.action === 'lookup-order') return reply(200, await lookupOrder(req, env, D, body));
+    // 購物車套用折價券：只回傳折扣預覽；下單時伺服器會再檢查一次。限制次數，避免被用來猜代碼。
+    if (body.action === 'coupon') {
+      const who = (await clientKey(req, env)) || 'unknown';
+      if (await tooMany(D, 'coupon', who, COUPON_MAX, COUPON_MINUTES)) return reply(429, { error: `折價券嘗試次數太多，請 ${COUPON_MINUTES} 分鐘後再試` });
+      await recordEvent(D, 'coupon', who);
+      const [[main], [priv]] = await Promise.all([D.get('site_state?id=eq.main&select=data,version'), D.get('site_private?id=eq.main&select=data')]);
+      if (!main) throw new Error('商店資料尚未建立');
+      return reply(200, previewCoupon(mergeCatalog(main.data, priv?.data), body));
+    }
     if (body.action === 'email-orders') return reply(200, await emailOrders(req, env, D, body));
 
     if (body.action === 'pay') {

@@ -152,6 +152,7 @@
     cancelOrder: (id, token) => callCheckout('POST', { action: 'cancel-order', id, token }),
     orderStatus: (id, token) => callCheckout('GET', null, `?id=${encodeURIComponent(id)}&t=${encodeURIComponent(token)}`),
     lookupOrder: (id, phone) => callCheckout('POST', { action: 'lookup-order', id, phone }),
+    couponQuote: input => callCheckout('POST', { action: 'coupon', ...input }),
     emailOrders: email => callCheckout('POST', { action: 'email-orders', email }),
     paymentMode: () => callCheckout('GET', null, '?config'),
     subscribe: input => callCheckout('POST', { action: 'subscribe', ...input }),

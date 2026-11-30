@@ -36,7 +36,8 @@ export const mergeCatalog = (pub, priv) => S.mergeCatalog(pub, priv);
 
 export const newToken = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
 
-export function placeOrder(catalog, input, id) {
+// 把瀏覽器送來的購物車放進伺服器的記憶體商店（價格、庫存一律以商品資料為準）
+function loadCart(catalog, input) {
   if (!input || !Array.isArray(input.cart) || !input.cart.length) throw new Error('購物車是空的');
   if (input.cart.length > 30) throw new Error('購物車品項太多，請分開下單');
   storage.setItem(KEY, JSON.stringify({ ...catalog, version: 3, cart: [], orders: [], subscriptions: [] }));
@@ -45,6 +46,23 @@ export function placeOrder(catalog, input, id) {
     if (line?.kind === 'treat') S.addTreat(String(line.treatId ?? ''), quantity);
     else S.addCart(String(line?.productId ?? ''), String(line?.sku ?? ''), quantity, line?.grind ? String(line.grind) : undefined, line?.roast ? String(line.roast) : undefined);
   }
+}
+
+const couponInput = v => String(v ?? '').trim().slice(0, 30);
+
+// 購物車套用折價券前的預覽（不建立訂單、不記錄使用次數）。不符合條件時丟出原因給顧客看。
+export function previewCoupon(catalog, input) {
+  loadCart(catalog, input);
+  const code = couponInput(input.coupon);
+  const delivery = S.deliveries.includes(String(input.delivery)) ? String(input.delivery) : '711';
+  const frozenDelivery = S.frozenDeliveries.includes(String(input.frozenDelivery)) ? String(input.frozenDelivery) : undefined;
+  const c = input.customer || {}, customer = (c.phone || c.email) ? { phone: String(c.phone ?? ''), email: String(c.email ?? '') } : undefined;
+  const q = S.quoteCoupon(code, delivery, frozenDelivery, customer);
+  return { code: q.coupon.code, type: q.coupon.type, summary: q.coupon.summary, discount: q.discount, subtotal: q.subtotal, shipping: q.shipping, total: q.total };
+}
+
+export function placeOrder(catalog, input, id) {
+  loadCart(catalog, input);
   const c = input.customer || {};
   const delivery = String(input.delivery || ''), store = pickedStore(input);
   // 冷凍箱可以選和常溫不同的寄送方式：超商冷凍要另選門市（同一家超商就沿用常溫門市），黑貓冷凍宅配要有地址
@@ -60,7 +78,7 @@ export function placeOrder(catalog, input, id) {
   if (store || frozenStore) { const problem = pickupNameProblem(c.name) || pickupPhoneProblem(c.phone); if (problem) throw new Error(problem) }
   const order = S.createOrder(
     { name: String(c.name ?? '').trim(), email: String(c.email ?? '').trim(), phone: String(c.phone ?? '').trim(), address: store ? `${store.name}（店號 ${store.id}）${store.address}` : String(c.address ?? '').trim() },
-    { delivery, frozenDelivery, note: String(input.note || ''), id, notes: '', historyText: '建立訂單並保留庫存，等待付款' }
+    { delivery, frozenDelivery, note: String(input.note || ''), coupon: couponInput(input.coupon), id, notes: '', historyText: '建立訂單並保留庫存，等待付款' }
   );
   if (store) order.store = store;
   if (frozenStore && frozenStore !== store) order.frozenStore = frozenStore;
@@ -107,6 +125,7 @@ export function publicOrder(o) {
   return {
     id: o.id, createdAt: o.createdAt, status: o.status, payment: o.payment,
     subtotal: o.subtotal, shipping: o.shipping, frozenShipping: o.frozenShipping ?? 0, total: o.total,
+    discount: o.discount || 0, couponCode: o.coupon?.code || '',
     delivery: o.delivery, deliveryLabel: deliveryLabel(o.delivery),
     items: o.items.map(i => { const coffee = i.kind !== 'treat' && i.kind !== 'plan'; return { name: lineSpec(i), quantity: i.quantity, price: i.price, frozen: !!i.frozen, ...(coffee ? { roast: i.roastStatus || 'preparing' } : {}) }; }),
     // 冷凍點心另寄一箱時的單號（後台填寫）

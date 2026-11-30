@@ -1300,6 +1300,8 @@ window.COFFEE_SEED = {
     }
   ],
   "subscriptions": [],
+  "coupons": [],
+  "couponProjects": [],
   "settings": {
     "shopName": "一遇",
     "shippingRates": {
