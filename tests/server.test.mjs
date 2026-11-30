@@ -86,8 +86,10 @@ const paidNotice = (tradeNo, amount, extra = {}) => ({ MerchantID: '3002607', Me
 
 await check('server copy of store.js matches the site', () => {
   const { build, buildPlans } = createRequire(import.meta.url)('../scripts/sync-store.cjs');
-  assert.equal(fs.readFileSync(path.join(base, 'supabase/functions/_shared/store.js'), 'utf8'), build(), 'run: node scripts/sync-store.cjs');
-  assert.equal(fs.readFileSync(path.join(base, 'supabase/functions/_shared/plans.js'), 'utf8'), buildPlans(), 'run: node scripts/sync-store.cjs');
+  // Windows 的 git（core.autocrlf）取出檔案時會改成 CRLF，比較內容時不看換行符號
+  const lf = t => t.split(String.fromCharCode(13)).join('');
+  assert.equal(lf(fs.readFileSync(path.join(base, 'supabase/functions/_shared/store.js'), 'utf8')), lf(build()), 'run: node scripts/sync-store.cjs');
+  assert.equal(lf(fs.readFileSync(path.join(base, 'supabase/functions/_shared/plans.js'), 'utf8')), lf(buildPlans()), 'run: node scripts/sync-store.cjs');
 });
 
 await check('create order: server prices, shipping and stock; signed ECPay form', async () => {
