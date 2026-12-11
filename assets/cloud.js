@@ -62,6 +62,19 @@
     el.style.color = s.color || '';
     el.style.maxWidth = s.width ? s.width + 'em' : '';
     el.style.lineHeight = s.lh ? String(s.lh) : '';
+    // 寬度比所在區塊還寬時，讓文字往右延伸到設定的寬度（最多到視窗右邊留 20px），不受原本欄寬限制
+    el.style.marginRight = '';
+    if (s.width && getComputedStyle(el).display !== 'inline') {
+      let box = el.parentElement;
+      while (box && getComputedStyle(box).display === 'contents') box = box.parentElement;
+      const br = box?.getBoundingClientRect();
+      if (br && br.width > 0) {
+        const bs = getComputedStyle(box), left = br.left + parseFloat(bs.paddingLeft) + parseFloat(bs.borderLeftWidth);
+        const avail = br.right - parseFloat(bs.paddingRight) - parseFloat(bs.borderRightWidth) - left;
+        const want = Math.min(s.width * parseFloat(getComputedStyle(el).fontSize), innerWidth - 20 - left);
+        if (want > avail + 1) el.style.marginRight = -Math.round(want - avail) + 'px';
+      }
+    }
     if (json === '{}') { delete el.dataset.contentStyle; delete el.dataset.contentStyleW; if (!el.getAttribute('style')) el.removeAttribute('style') }
     else { el.dataset.contentStyle = json; el.dataset.contentStyleW = String(innerWidth) }
   }
