@@ -185,9 +185,10 @@ body.ce-editing{padding-bottom:150px}
     }
 
     // 工具列：顯示修改數量、儲存、放棄與離開。
-    bar.innerHTML = `<div class="ce-style" hidden><span class="ce-name"></span><span class="ce-field">字級<button type="button" class="ce-btn" data-size="-10" aria-label="縮小字">A−</button><output data-size-out>100%</output><button type="button" class="ce-btn" data-size="10" aria-label="放大字">A+</button></span><label class="ce-field">顏色<input type="color" data-color></label><label class="ce-field">每行最多<input type="number" min="4" max="80" step="1" placeholder="自動" data-width>字</label><label class="ce-field">行距<select data-lh><option value="">自動</option>${[1, 1.2, 1.4, 1.6, 1.8, 2, 2.2, 2.6].map(v => `<option value="${v}">${v}</option>`).join('')}</select></label><button type="button" class="ce-btn" data-style-reset>還原樣式</button></div><strong>${modeName}</strong><span class="ce-count"></span><div class="ce-actions"><a class="ce-btn" href="admin-orders.html#content" data-leave>回到後台</a><a class="ce-btn" href="${esc(leaveHref)}" data-leave>離開編輯</a>${en ? '<button type="button" class="ce-btn" data-translate>依中文自動翻譯</button>' : ''}<button type="button" class="ce-btn" data-discard>放棄修改</button><button type="button" class="ce-btn ce-primary" data-save>儲存</button></div>`;
+    bar.innerHTML = `<div class="ce-style" hidden><span class="ce-name"></span><span class="ce-field">字級<button type="button" class="ce-btn" data-size="-10" aria-label="縮小字">A−</button><output data-size-out>100%</output><button type="button" class="ce-btn" data-size="10" aria-label="放大字">A+</button></span><label class="ce-field">顏色<input type="color" data-color></label><span class="ce-field">寬度<button type="button" class="ce-btn" data-width-step="-2" aria-label="文字變窄">窄</button><input type="number" min="4" max="120" step="1" placeholder="自動" data-width aria-label="每行最多幾個字"><button type="button" class="ce-btn" data-width-step="2" aria-label="文字變寬">寬</button>字</span><label class="ce-field">行距<select data-lh><option value="">自動</option>${[1, 1.2, 1.4, 1.6, 1.8, 2, 2.2, 2.6].map(v => `<option value="${v}">${v}</option>`).join('')}</select></label><button type="button" class="ce-btn" data-style-reset>還原樣式</button></div><strong>${modeName}</strong><span class="ce-count"></span><div class="ce-actions"><a class="ce-btn" href="admin-orders.html#content" data-leave>回到後台</a><a class="ce-btn" href="${esc(leaveHref)}" data-leave>離開編輯</a>${en ? '<button type="button" class="ce-btn" data-translate>依中文自動翻譯</button>' : ''}<button type="button" class="ce-btn" data-discard>放棄修改</button><button type="button" class="ce-btn ce-primary" data-save>儲存</button></div>`;
     const count = bar.querySelector('.ce-count'), saveButton = bar.querySelector('[data-save]'), discard = bar.querySelector('[data-discard]');
-    // 文字樣式：點一段文字後，工具列上方出現字級、顏色、每行字數與行距；只影響目前這個語言的頁面。
+    // 文字樣式：點一段文字後，工具列上方出現字級、顏色、寬度與行距；只影響目前這個語言的頁面。
+    // 寬度以「每行最多幾個字」計算（em），按「窄／寬」時從這段文字目前的實際寬度開始調整；最寬只到它所在區塊的寬度。
     const panel = bar.querySelector('.ce-style'), sizeOut = panel.querySelector('[data-size-out]'), colorIn = panel.querySelector('[data-color]'), widthIn = panel.querySelector('[data-width]'), lhIn = panel.querySelector('[data-lh]');
     let current = null;
     const toHex = c => { const m = c.match(/\d+(\.\d+)?/g); return m ? '#' + m.slice(0, 3).map(v => Math.round(+v).toString(16).padStart(2, '0')).join('') : '#000000' };
@@ -196,8 +197,10 @@ body.ce-editing{padding-bottom:150px}
       sizeOut.textContent = (s.size || 100) + '%';
       colorIn.value = s.color || toHex(getComputedStyle(current.el).color);
       widthIn.value = s.width ?? '';
+      widthIn.placeholder = '約 ' + currentWidth();
       lhIn.value = s.lh ? String(s.lh) : '';
     }
+    const currentWidth = () => Math.round(current.el.getBoundingClientRect().width / parseFloat(getComputedStyle(current.el).fontSize));
     function pick(t) {
       if (current) current.span.classList.remove('ce-current');
       current = t; t.span.classList.add('ce-current');
@@ -214,7 +217,8 @@ body.ce-editing{padding-bottom:150px}
     panel.addEventListener('keydown', event => event.stopPropagation());
     panel.querySelectorAll('[data-size]').forEach(b => b.onclick = () => setStyle({ size: Math.min(300, Math.max(50, (current?.style.size || 100) + Number(b.dataset.size))) }));
     colorIn.addEventListener('input', () => setStyle({ color: colorIn.value }));
-    widthIn.addEventListener('change', () => { const v = widthIn.value.trim(); if (v !== '' && !C.cleanStyle({ width: Number(v) }).width) { toast('每行字數請填 4 到 80 之間的整數，留空是自動'); return showStyle() } setStyle({ width: v === '' ? undefined : Number(v) }) });
+    widthIn.addEventListener('change', () => { const v = widthIn.value.trim(); if (v !== '' && !C.cleanStyle({ width: Number(v) }).width) { toast('寬度請填 4 到 120 之間的整數（每行最多幾個字），留空是自動'); return showStyle() } setStyle({ width: v === '' ? undefined : Number(v) }) });
+    panel.querySelectorAll('[data-width-step]').forEach(b => b.onclick = () => { if (!current) return; const before = currentWidth(), prev = current.style.width; setStyle({ width: Math.min(120, Math.max(4, (prev ?? before) + Number(b.dataset.widthStep))) }); if (Number(b.dataset.widthStep) > 0 && currentWidth() <= before) { setStyle({ width: prev }); toast('已經是這個區塊能放的最寬了') } });
     lhIn.addEventListener('change', () => setStyle({ lh: lhIn.value === '' ? undefined : Number(lhIn.value) }));
     panel.querySelector('[data-style-reset]').onclick = () => setStyle({ size: undefined, color: undefined, width: undefined, lh: undefined });
 
@@ -223,7 +227,7 @@ body.ce-editing{padding-bottom:150px}
     function refresh() {
       texts.forEach(t => { const v = read(t.span); t.span.classList.toggle('ce-changed', v !== t.saved || styleChanged(t)); if (v) t.span.classList.remove('ce-invalid') });
       const n = dirty();
-      count.textContent = n ? `已修改 ${n} 處，記得按「儲存」` : '點文字直接修改（可調字級、顏色、每行字數）；點 📷 更換圖片';
+      count.textContent = n ? `已修改 ${n} 處，記得按「儲存」` : '點文字直接修改（可調字級、顏色、寬度、行距）；點 📷 更換圖片';
       saveButton.disabled = !n; discard.disabled = !n;
     }
     refresh();

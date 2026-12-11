@@ -42,13 +42,13 @@
     if (el.firstChild) frag.append(' ');
     el.prepend(frag);
   }
-  // 文字樣式（中英文各自保存 zhStyle / enStyle）：size 字級（原本大小的百分比）、color 顏色、width 每行最多幾個字、lh 行距。
+  // 文字樣式（中英文各自保存 zhStyle / enStyle）：size 字級（原本大小的百分比）、color 顏色、width 寬度（每行最多幾個字，4–120）、lh 行距。
   function cleanStyle(s) {
     if (!s || typeof s !== 'object') return {};
     const out = {}, n = Number(s.size), w = Number(s.width), lh = Number(s.lh);
     if (Number.isInteger(n) && n >= 50 && n <= 300 && n !== 100) out.size = n;
     if (typeof s.color === 'string' && /^#[0-9a-f]{6}$/i.test(s.color)) out.color = s.color.toLowerCase();
-    if (Number.isInteger(w) && w >= 4 && w <= 80) out.width = w;
+    if (Number.isInteger(w) && w >= 4 && w <= 120) out.width = w;
     if (Number.isFinite(lh) && lh >= 0.8 && lh <= 3) out.lh = Math.round(lh * 10) / 10;
     return out;
   }
