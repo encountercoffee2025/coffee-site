@@ -18,6 +18,9 @@
 .ce-text.ce-invalid{outline:2px solid #c0392b}
 .ce-ui,.ce-ui *{box-sizing:border-box;font-family:"Noto Sans TC","Inter",system-ui,sans-serif;letter-spacing:0;text-transform:none}
 .ce-layer{position:fixed;inset:0;pointer-events:none;z-index:9998}
+.ce-grip{position:absolute;pointer-events:auto;width:26px;height:40px;padding:0;border:1px solid rgba(176,122,52,.9);border-radius:13px;background:#fff8ea;color:#8a5a2b;font-size:15px;line-height:1;cursor:ew-resize;touch-action:none;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.ce-grip[hidden]{display:none}
+.ce-grip:hover,.ce-grip.ce-dragging{background:#b07a34;color:#fff}
 .ce-photo{position:absolute;pointer-events:auto;display:flex;align-items:center;gap:6px;padding:7px 12px;border:0;border-radius:999px;background:rgba(30,26,22,.86);color:#fff;font-size:13px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.25);white-space:nowrap;max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis}
 .ce-photo:hover,.ce-photo:focus-visible{background:#b07a34;outline:none}
 .ce-photo.ce-changed{background:#3f6b48}
@@ -219,6 +222,34 @@ body.ce-editing{padding-bottom:150px}
     colorIn.addEventListener('input', () => setStyle({ color: colorIn.value }));
     widthIn.addEventListener('change', () => { const v = widthIn.value.trim(); if (v !== '' && !C.cleanStyle({ width: Number(v) }).width) { toast('寬度請填 4 到 120 之間的整數（每行最多幾個字），留空是自動'); return showStyle() } setStyle({ width: v === '' ? undefined : Number(v) }) });
     panel.querySelectorAll('[data-width-step]').forEach(b => b.onclick = () => { if (!current) return; const before = currentWidth(), prev = current.style.width; setStyle({ width: Math.min(120, Math.max(4, (prev ?? before) + Number(b.dataset.widthStep))) }); if (Number(b.dataset.widthStep) > 0 && currentWidth() <= before) { setStyle({ width: prev }); toast('已經是這個區塊能放的最寬了') } });
+    // 寬度拉桿：選取一段文字後，右邊出現「⇔」把手，按住左右拖曳就能直接調整寬度（放開後記得按「儲存」）。
+    const grip = document.createElement('button');
+    grip.type = 'button'; grip.className = 'ce-grip'; grip.hidden = true; grip.textContent = '⇔';
+    grip.title = '按住左右拖曳，調整這段文字的寬度'; grip.setAttribute('aria-label', '拖曳調整文字寬度');
+    layer.append(grip);
+    let drag = null;
+    function placeGrip() {
+      const r = current?.el.getBoundingClientRect();
+      grip.hidden = !r || r.width < 20 || r.bottom < 0 || r.top > innerHeight;
+      if (!grip.hidden) { grip.style.left = Math.min(innerWidth - 32, r.right + 6) + 'px'; grip.style.top = Math.min(innerHeight - 48, Math.max(8, r.top + r.height / 2 - 20)) + 'px' }
+      requestAnimationFrame(placeGrip);
+    }
+    requestAnimationFrame(placeGrip);
+    grip.addEventListener('pointerdown', event => {
+      if (!current) return;
+      event.preventDefault(); grip.setPointerCapture(event.pointerId);
+      // 置中的區塊兩邊一起變寬，右邊只移動一半，所以拖曳距離要乘 2
+      const cs = getComputedStyle(current.el), ml = parseFloat(cs.marginLeft), mr = parseFloat(cs.marginRight);
+      drag = { x: event.clientX, w: current.el.getBoundingClientRect().width, em: parseFloat(cs.fontSize), factor: ml > 1 && Math.abs(ml - mr) < 2 ? 2 : 1 };
+      grip.classList.add('ce-dragging');
+    });
+    grip.addEventListener('pointermove', event => {
+      if (!drag || !current) return;
+      const w = Math.min(120, Math.max(4, Math.round((drag.w + (event.clientX - drag.x) * drag.factor) / drag.em)));
+      if (w !== current.style.width) setStyle({ width: w });
+    });
+    const endDrag = () => { if (!drag) return; drag = null; grip.classList.remove('ce-dragging') };
+    grip.addEventListener('pointerup', endDrag); grip.addEventListener('pointercancel', endDrag);
     lhIn.addEventListener('change', () => setStyle({ lh: lhIn.value === '' ? undefined : Number(lhIn.value) }));
     panel.querySelector('[data-style-reset]').onclick = () => setStyle({ size: undefined, color: undefined, width: undefined, lh: undefined });
 
@@ -227,7 +258,7 @@ body.ce-editing{padding-bottom:150px}
     function refresh() {
       texts.forEach(t => { const v = read(t.span); t.span.classList.toggle('ce-changed', v !== t.saved || styleChanged(t)); if (v) t.span.classList.remove('ce-invalid') });
       const n = dirty();
-      count.textContent = n ? `已修改 ${n} 處，記得按「儲存」` : '點文字直接修改（可調字級、顏色、寬度、行距）；點 📷 更換圖片';
+      count.textContent = n ? `已修改 ${n} 處，記得按「儲存」` : '點文字直接修改（可調字級、顏色、行距；拖曳右邊的 ⇔ 調整寬度）；點 📷 更換圖片';
       saveButton.disabled = !n; discard.disabled = !n;
     }
     refresh();
