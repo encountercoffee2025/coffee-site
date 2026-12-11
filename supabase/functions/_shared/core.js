@@ -100,7 +100,7 @@ export function pickedStore(input) {
 export function lineSpec(item) {
   if (item.kind === 'treat') return (item.frozen ? '❄ ' : '') + item.name;
   if (item.kind === 'plan') return item.name;
-  const size = item.format ? (item.format === 'drip' ? '濾掛包' : '濾泡包') : `${item.grams}g 咖啡豆`;
+  const size = item.format ? (item.format === 'drip' ? '濾掛包' : '濾泡包') : item.label || `${item.grams}g 咖啡豆`;
   return [item.name + '｜' + size, item.roast && S.roastLabels[item.roast], item.grind && S.grindLabels[item.grind]].filter(Boolean).join(' · ');
 }
 
