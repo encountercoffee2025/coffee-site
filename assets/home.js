@@ -38,23 +38,20 @@
   motionButton.addEventListener('click',syncHeroVideo);reducedMotion.addEventListener('change',syncHeroVideo);document.addEventListener('visibilitychange',syncHeroVideo);syncHeroVideo();
 
 
-  const cards=()=>[...document.querySelectorAll('[data-flavor-card]')];
-  const flavorButtons=[...document.querySelectorAll('[data-flavor]')];
-  let flavor='all';
+  const cards=()=>[...document.querySelectorAll('#products [data-search]')];
+  const collectionTitle=document.getElementById('collection-title');
   let search='';
   const filterCoffee=()=>{
     let count=0;
-    cards().forEach(card=>{const show=(flavor==='all'||card.dataset.flavorCard===flavor)&&(!search||card.dataset.search.toLocaleLowerCase().includes(search));card.hidden=!show;if(show) count++});
-    flavorButtons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.flavor===flavor)));
+    cards().forEach(card=>{const show=!search||card.dataset.search.toLocaleLowerCase().includes(search);card.hidden=!show;if(show) count++});
     document.getElementById('collection-count').textContent=search?`「${search}」：${count} 款咖啡`:`${count} 款精選咖啡`;
     document.getElementById('coffee-empty').hidden=count!==0;
   };
   window.addEventListener('coffee:featuredChanged',filterCoffee);filterCoffee();
-  flavorButtons.forEach(button=>button.addEventListener('click',()=>{flavor=button.dataset.flavor;search='';filterCoffee()}));
-  document.getElementById('clear-search').addEventListener('click',()=>{flavor='all';search='';filterCoffee();flavorButtons[0].focus()});
+  document.getElementById('clear-search').addEventListener('click',()=>{search='';filterCoffee();collectionTitle.focus({preventScroll:true})});
   const searchDialog=document.getElementById('coffee-search');
   document.getElementById('search-open').addEventListener('click',()=>{closeMenu();closeThemes();searchDialog.showModal();document.getElementById('coffee-search-input').focus()});
-  document.getElementById('coffee-search-form').addEventListener('submit',event=>{event.preventDefault();search=document.getElementById('coffee-search-input').value.trim().toLocaleLowerCase();flavor='all';filterCoffee();searchDialog.close();document.getElementById('products').scrollIntoView({behavior:reducedMotion.matches?'instant':'smooth'});flavorButtons[0].focus({preventScroll:true})});
+  document.getElementById('coffee-search-form').addEventListener('submit',event=>{event.preventDefault();search=document.getElementById('coffee-search-input').value.trim().toLocaleLowerCase();filterCoffee();searchDialog.close();document.getElementById('products').scrollIntoView({behavior:reducedMotion.matches?'instant':'smooth'});collectionTitle.focus({preventScroll:true})});
 
   const processImages=[
     {src:'assets/ea2b33f262c8.jpg',alt:'產地工作者挑選咖啡果實'},
