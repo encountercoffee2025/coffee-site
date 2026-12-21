@@ -704,6 +704,8 @@ window.COFFEE_EN = {
   "客人現在看得到、可以購買的商品。": "Customers can see and buy these now.",
   "只有後台看得到；按「上架」就會移到上面。": "Only visible in admin. Press Publish to move one up.",
   "目前沒有上架的商品。": "No live products.",
+  "客人現在看得到、可以購買的點心。": "Customers can see and buy these treats now.",
+  "目前沒有下架的點心。": "No hidden treats.",
   "目前沒有下架的商品。": "No hidden products.",
   "這一區沒有符合搜尋的商品。": "No products in this section match the search.",
   "已上架": "Published",

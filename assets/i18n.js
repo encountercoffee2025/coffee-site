@@ -33,6 +33,7 @@
       .replace(/\/ 包/g, '/ bag')
       .replace(/\/ 組/g, '/ set')
       .replace(/(\d+) 款商品/g, '$1 products')
+      .replace(/(\d+) 款點心/g, '$1 treats')
       .replace(/(\d+) 款/g, '$1 coffees')
       .replace(/調查售價 (.*?) \/ (\d+)g · 查閱 (.*?)。本網站 (\d+)g 價為獨立示範定價。/g, 'Reference: $1 / $2g · Checked $3. The $4g price here is a separate demo price.')
       .replace(/將用備份的 (\d+) 款商品與 (\d+) 筆訂單取代目前資料。/g, 'Replace current data with $1 products and $2 orders from the backup.')
