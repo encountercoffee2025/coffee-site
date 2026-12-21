@@ -42,11 +42,11 @@ globalThis.fetch = async (url, init = {}) => {
   if (u.pathname === '/Cashier/CreditCardPeriodAction') { sent.push({ host: 'ecpay-cancel', body: Object.fromEntries(new URLSearchParams(init.body)) }); return new Response('MerchantID=3002607&RtnCode=1&RtnMsg=成功', { status: 200 }); }
   if (u.pathname === '/auth/v1/user') { const ok = [ADMIN, ADMIN_AAL1].includes(init.headers?.Authorization); return new Response(JSON.stringify(ok ? { id: '11111111-2222-3333-4444-555555555555' } : { msg: 'invalid' }), { status: ok ? 200 : 401 }); }
   const table = u.pathname.split('/').pop(), rows = tables[table];
-  const filters = [...u.searchParams].filter(([k]) => !['select', 'order', 'limit'].includes(k));
+  const filters = [...u.searchParams].filter(([k]) => !['select', 'order', 'limit', 'offset'].includes(k));
   // 支援 JSON 路徑（data->customer->>email）與 ilike（不分大小寫，_ 與 * 為萬用字元，跟 PostgREST 一樣）
   const field = (r, k) => k.includes('->') ? k.split(/->>?/).reduce((o, p) => o?.[p], r) : r[k];
   const like = (value, pattern) => new RegExp('^' + pattern.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/[*%]/g, '.*').replace(/_/g, '.') + '$', 'i').test(String(value ?? ''));
-  const match = r => filters.every(([k, v]) => { const x = field(r, k); return v.startsWith('eq.') ? String(x) === v.slice(3) : v.startsWith('neq.') ? String(x) !== v.slice(4) : v.startsWith('lt.') ? String(x) < v.slice(3) : v.startsWith('gte.') ? String(x) >= v.slice(4) : v.startsWith('cs.') ? x.includes(v.slice(4, -1)) : v.startsWith('in.(') ? v.slice(4, -1).split(',').includes(String(x)) : v.startsWith('ilike.') ? like(x, v.slice(6)) : false });
+  const match = r => filters.every(([k, v]) => { const x = field(r, k); return v.startsWith('eq.') ? String(x) === v.slice(3) : v.startsWith('neq.') ? String(x) !== v.slice(4) : v.startsWith('lt.') ? String(x) < v.slice(3) : v.startsWith('gte.') ? String(x) >= v.slice(4) : v.startsWith('cs.{"') ? JSON.parse(v.slice(3)).items.every(w => x.items.some(i => Object.keys(w).every(k => i[k] === w[k]))) : v.startsWith('cs.') ? x.includes(v.slice(4, -1)) : v.startsWith('in.(') ? v.slice(4, -1).split(',').includes(String(x)) : v.startsWith('ilike.') ? like(x, v.slice(6)) : false });
   const json = (body, status = 200) => new Response(JSON.stringify(body), { status });
   if (u.pathname === '/rest/v1/rpc/save_catalog') {
     const { expected, pub, priv } = JSON.parse(init.body), m = tables.site_state.find(r => r.id === 'main');
@@ -56,7 +56,7 @@ globalThis.fetch = async (url, init = {}) => {
     const old = tables.site_private.find(r => r.id === 'main'); if (old) old.data = priv; else tables.site_private.push({ id: 'main', data: priv });
     return json(m.version);
   }
-  if (method === 'GET') return json(structuredClone(rows.filter(match)));
+  if (method === 'GET') { const customerOnly = u.searchParams.get('select') === 'id,customer:data->customer'; return json(structuredClone(rows.filter(match).map(r => customerOnly ? { id: r.id, customer: r.data.customer } : r))); }
   if (method === 'POST') { const row = { version: 1, created_at: new Date().toISOString(), ...JSON.parse(init.body) }; if (row.id === undefined) row.id = rows.length + 1; if (rows.some(r => r.id === row.id)) return json({ message: 'duplicate' }, 409); rows.push(row); return json([row], 201); }
   if (method === 'PATCH') {
     if (table === 'site_state' && failNextCatalogWrite) { failNextCatalogWrite = false; tables.site_state[0].version++; return json([]); }
@@ -1006,6 +1006,25 @@ await check('coupons: preview and order are priced by the server, codes never re
   // 免運券：運費歸零
   const ship = await (await couponFrom('198.51.100.9', { action: 'coupon', coupon: 'SHIP', cart: [{ productId: 'guji', sku: 'guji-200', quantity: 1 }], delivery: 'home' })).json();
   assert.equal(ship.discount, ship.shipping); assert.equal(ship.total, ship.subtotal);
+});
+
+await check('special event: one set per person by phone or email; other people and cancelled orders are free to claim', async () => {
+  reset();
+  const base = tables.site_state[0].data.products[0], pair = 'light-medium+medium-dark';
+  tables.site_state[0].data.products.push({ ...structuredClone(base), id: 'share', name: '分享豆', batchId: '', event: true, roasts: [pair], variants: [{ sku: 'share-200', grams: 200, label: '咖啡豆 2 包', price: 0, stock: 10 }] });
+  const line = { productId: 'share', sku: 'share-200', quantity: 1, roast: pair }, claim = (c, l = [line]) => post({ action: 'create', cart: l, customer: { ...customer, ...c }, delivery: '711' });
+  const two = await claim({}, [{ ...line, quantity: 2 }]);
+  assert.equal(two.status, 400); assert.match((await two.json()).error, /限領一組/);
+  const first = await claim({}), made = await first.json();
+  assert.equal(first.status, 200, JSON.stringify(made));
+  const samePhone = await claim({ email: 'other@example.com', phone: '+886 912-345-678' });
+  assert.equal(samePhone.status, 409); assert.match((await samePhone.json()).error, /已經有一筆訂單/);
+  assert.equal((await claim({ email: 'BUYER@example.com', phone: '0987654321' })).status, 409);
+  assert.equal((await claim({ email: 'other@example.com', phone: '0987654321' })).status, 200);
+  assert.equal((await post({ action: 'create', cart, customer, delivery: '711' })).status, 200, 'normal coffee is not limited');
+  assert.equal(tables.orders.length, 3);
+  age(tables.orders.find(o => o.id === made.orderId), 31);
+  assert.equal((await claim({})).status, 200, 'an expired unpaid order frees the claim');
 });
 
 await check('coupons: preview is limited to 30 tries per visitor in 10 minutes', async () => {

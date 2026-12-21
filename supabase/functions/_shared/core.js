@@ -61,6 +61,16 @@ export function previewCoupon(catalog, input) {
   return { code: q.coupon.code, type: q.coupon.type, summary: q.coupon.summary, discount: q.discount, subtotal: q.subtotal, shipping: q.shipping, total: q.total };
 }
 
+// 特別活動（豆子組合）每人限領一組：找出購物車中的活動商品，再比對已有訂單的手機與 Email
+export function limitedProducts(catalog, input) {
+  const ids = new Set((Array.isArray(input?.cart) ? input.cart : []).map(l => String(l?.productId ?? '')));
+  return catalog.products.filter(p => ids.has(p.id) && S.isCombo(p)).map(p => p.id);
+}
+export function sameBuyer(a, b) {
+  const mail = c => String(c?.email ?? '').trim().toLowerCase(), phone = c => S.phoneKey(c?.phone);
+  return !!(phone(a) && phone(a) === phone(b)) || !!(mail(a) && mail(a) === mail(b));
+}
+
 export function placeOrder(catalog, input, id) {
   loadCart(catalog, input);
   const c = input.customer || {};

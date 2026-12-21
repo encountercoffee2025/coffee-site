@@ -1,5 +1,5 @@
 // 兩個 Edge Function 的處理邏輯（index.ts 只負責把請求交給這裡，Node 測試也直接呼叫這裡）。
-import { placeOrder, previewCoupon, newOrderId, newToken, publicOrder, splitCatalog, mergeCatalog, cancelOrders, buyerCancelBlock } from './core.js';
+import { placeOrder, limitedProducts, sameBuyer, previewCoupon, newOrderId, newToken, publicOrder, splitCatalog, mergeCatalog, cancelOrders, buyerCancelBlock } from './core.js';
 import { ecpayConfig, mapConfig, paymentForm, periodicForm, cancelPeriod, verifyMac, paymentTypeLabel, refundCredit, inCloseWindow } from './ecpay.js';
 import { newSubscription, periodOrder, publicSubscription, addMonths, taipeiDate } from './subscription.js';
 import { notifyOwner, notifyPaid, notifyShipped, notifyOrderList } from './notify.js';
@@ -33,6 +33,17 @@ export async function requireAdmin(req, env, D) {
   let aal = '';
   try { aal = JSON.parse(atob(auth.replace(/^Bearer\s+/i, '').split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).aal || '' } catch (_) {}
   if (!user?.id || !/^[0-9a-f-]{36}$/.test(user.id) || aal !== 'aal2' || !(await D.get(`admins?user_id=eq.${user.id}&select=user_id`)).length) throw Object.assign(new Error('沒有後台權限，請重新登入'), { status: 401 });
+}
+
+// 特別活動每人限領一組：同一支手機或同一個 Email 已有未取消的訂單就不能再領（取消後可以重新領）
+const PAGE = 1000;
+async function checkOneClaim(D, productId, customer) {
+  const items = encodeURIComponent(JSON.stringify({ items: [{ productId }] }));
+  for (let offset = 0; ; offset += PAGE) {
+    const rows = await D.get(`orders?data=cs.${items}&status=neq.cancelled&select=id,customer:data->customer&order=id.asc&limit=${PAGE}&offset=${offset}`);
+    if (rows.some(r => sameBuyer(r.customer, customer))) throw Object.assign(new Error('這個活動每人限領一組，你已經有一筆訂單了。如果還沒付款，請到「查詢訂單」完成付款；未付款的訂單 30 分鐘後會自動取消'), { status: 409 });
+    if (rows.length < PAGE) return;
+  }
 }
 
 // 未付款訂單保留庫存 30 分鐘，逾時自動取消並回補庫存（排程每 5 分鐘、每次下單與開啟購物車時都會檢查）
@@ -383,7 +394,10 @@ export async function handleCheckout(req, env) {
       const [[main], [priv]] = await Promise.all([D.get('site_state?id=eq.main&select=data,version'), D.get('site_private?id=eq.main&select=data')]);
       if (!main) throw new Error('商店資料尚未建立');
       const id = newOrderId(), token = newToken();
-      const { order, catalog } = placeOrder(mergeCatalog(main.data, priv?.data), body, id);
+      const current = mergeCatalog(main.data, priv?.data);
+      // 要在讀到商品版本之後檢查：同一人同時送出兩筆時，後寫入的會因版本不符重試，重試時就會查到前一筆
+      for (const productId of limitedProducts(current, body)) await checkOneClaim(D, productId, body.customer);
+      const { order, catalog } = placeOrder(current, body, id);
       order.payMethod = 'Credit';
       await D.insert('orders', { id, token, trade_nos: [id], status: order.status, payment: order.payment, data: order, ...(client ? { client } : {}) });
       const { pub, priv: nextPriv } = splitCatalog(catalog);
