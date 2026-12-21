@@ -289,3 +289,8 @@ fieldset.content-item{border:1px solid #d9ddd4;padding:14px 16px;margin:0 0 14px
 
 #collection-title:focus{outline:none}
 .catalog-grid>.empty-panel,.treat-grid>.empty-panel{grid-column:1/-1}
+/* 後台：圖片大小與位置 */
+.pe .fit-editor{grid-column:1/-1}.pe .fit-toggle,.pe .fit-reset{border:1px solid #d9cfbf;background:#fff;padding:8px 14px;font-size:12px;cursor:pointer}.pe .fit-panel{display:grid;grid-template-columns:240px minmax(0,1fr);gap:24px;margin-top:14px;align-items:start}
+.pe .fit-frame{position:relative;aspect-ratio:4/5;overflow:hidden;background:#fff;border:1px solid #d9cfbf;cursor:grab;touch-action:none;user-select:none}.pe .fit-frame:active{cursor:grabbing}.pe .fit-frame>img{position:absolute;pointer-events:none}.pe .fit-frame .catalog-overlay{pointer-events:none}
+.pe .fit-controls label{display:grid;grid-template-columns:36px minmax(0,1fr) 48px;gap:10px;align-items:center;margin:14px 0 0}.pe .fit-controls input[type=range]{padding:0;border:0;background:none;accent-color:#6f4a2f}.pe .fit-controls output{font-size:12px;text-align:right;font-variant-numeric:tabular-nums}.pe .fit-reset{margin-top:18px}
+@media(max-width:767px){.pe .fit-panel{grid-template-columns:1fr}.pe .fit-frame{width:min(240px,100%)}}
