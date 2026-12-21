@@ -21,9 +21,6 @@ window.COFFEE_CONTENT_MAP = [
       ['home.hero.eyebrow', '標題上方英文小字'], ['home.hero.title', '大標題'], ['home.hero.desc', '標題下方介紹'],
       ['home.hero.buy', '左邊按鈕文字'], ['home.hero.story', '右邊按鈕文字'], ['home.hero.note1', '左下角標語 1'], ['home.hero.note2', '左下角標語 2'], ['home.hero.scroll', '下方「往下捲動」英文小字']
     ] },
-    { title: '品牌堅持（主視覺下方三欄）', items: [
-      ['home.notes.k1', '第 1 欄英文小字'], ['home.notes.t1', '第 1 欄文字'], ['home.notes.k2', '第 2 欄英文小字'], ['home.notes.t2', '第 2 欄文字'], ['home.notes.k3', '第 3 欄英文小字'], ['home.notes.t3', '第 3 欄文字']
-    ] },
     { title: '挑豆工藝（乾淨的豆・AI 挑豆）', items: [
       ['home.process.link', '連結文字（標題、說明、影片與四道挑豆的文字和「品牌故事 → 02 乾淨的豆」共用，請到品牌故事頁修改）']
     ] },

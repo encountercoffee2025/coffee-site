@@ -3,7 +3,7 @@ html[data-lang=en] h1,html[data-lang=en] h2,html[data-lang=en] h3{font-family:va
 
 html[data-lang=en] .coffee-hero h1{font-size:clamp(40px,6.5vw,88px);line-height:1.13;letter-spacing:-.025em}
 html[data-lang=en] .hero-description{letter-spacing:0;max-width:580px;line-height:1.9}
-html[data-lang=en] .brand-notes p{line-height:1.6}
+
 html[data-lang=en] .nav-shell{gap:16px}
 html[data-lang=en] .site-header nav{gap:18px;letter-spacing:0}
 .nav-actions .language-switch{border:0;padding-inline:6px}
@@ -255,4 +255,4 @@ html[data-lang=en] .shop-nav nav{justify-content:flex-start;column-gap:16px}
 @media(min-width:768px){.admin-sidebar{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#698074 #263a32}.admin-sidebar::-webkit-scrollbar{width:5px}.admin-sidebar::-webkit-scrollbar-thumb{background:#698074;border-radius:4px}.admin-sidebar>*{flex-shrink:0}}
 @media(min-width:768px) and (max-height:820px){.admin-sidebar{padding-top:24px;padding-bottom:20px}.admin-sidebar nav{gap:2px;margin:10px -8px}.admin-sidebar nav a{min-height:38px;padding:8px 12px}}
 /* 副標與說明文字：霞鶩文楷 Light */
-body:not([data-page=admin]) :is(h1+p,.section-kicker,.hero-eyebrow,.hero-description,.flavor-line,.product-origin,.collection-count,.catalog-origin,.catalog-flavors,.gallery-caption,.page-intro>p,.story-pull,.story-beat-label,.story-beat-turn,.roaster-sub,.roast-sub,.roast-label,.sum-kicker,.roast-options span,[data-content="home.footer.tagline"],[data-content^="home.hero.note"],[data-content^="home.notes."],[data-content$=".kicker"],[data-content$=".lead"],[data-content$=".sub"]){font-family:var(--ff-sub)}
+body:not([data-page=admin]) :is(h1+p,.section-kicker,.hero-eyebrow,.hero-description,.flavor-line,.product-origin,.collection-count,.catalog-origin,.catalog-flavors,.gallery-caption,.page-intro>p,.story-pull,.story-beat-label,.story-beat-turn,.roaster-sub,.roast-sub,.roast-label,.sum-kicker,.roast-options span,[data-content="home.footer.tagline"],[data-content^="home.hero.note"],[data-content$=".kicker"],[data-content$=".lead"],[data-content$=".sub"]){font-family:var(--ff-sub)}
