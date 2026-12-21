@@ -20,6 +20,8 @@ async function check(name, fn) { await fn(); results.push('PASS ' + name); conso
 const seedContext = vm.createContext({ window: {} });
 vm.runInContext(fs.readFileSync(path.join(base, 'assets/catalog-data.js'), 'utf8'), seedContext);
 const seed = seedContext.window.COFFEE_SEED;
+// 同一款豆子的各規格共用庫存：測試資料統一用咖啡豆的數量
+seed.products.forEach(p => p.variants.forEach(v => { v.stock = p.variants[0].stock; }));
 const catalog = () => JSON.parse(JSON.stringify({ version: 3, products: seed.products, treats: seed.treats, batches: seed.batches, ledger: seed.ledger, settings: seed.settings }));
 
 const STAGE = { merchantId: '3002607', hashKey: 'pwFHCqoQZGmho4w6', hashIV: 'EkRm7iFT261dpevs' };

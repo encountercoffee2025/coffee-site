@@ -18,7 +18,7 @@ const photoIndex=(p,r,sku)=>{const v=p.variants.find(v=>v.sku===sku),f=v&&window
  const act=fn=>{try{fn()}catch(e){toast(e.message)}};
  const batchFor=(p,s=view())=>s.batches.find(b=>b.id===p.batchId);
  const duration=n=>`${Math.floor(n/60)} 分 ${n%60} 秒`;
- const stockTotal=p=>p.variants.reduce((n,v)=>n+v.stock,0);
+ const stockTotal=p=>p.variants[0].stock;
  const formatNames={bean:'咖啡豆',drip:'濾掛包',steep:'濾泡包'};
  const roastNotes={'light-medium':'花果香明亮，帶柔和甜感',medium:'酸甜平衡，焦糖甜感','medium-dark':'可可堅果，口感醇厚','light-medium+medium-dark':'兩種焙度各一包，一次比較','light-medium+light-medium':'兩包都是花果香明亮的淺中焙','medium-dark+medium-dark':'兩包都是口感醇厚的中深焙'};
  const lineSpec=i=>i.kind==='treat'?esc(i.treat.spec):esc(S.variantLabel(i.variant))+(i.roast?' · '+esc(S.roastLabels[i.roast]):'')+(i.grind?' · '+esc(S.grindLabels[i.grind]):'');
