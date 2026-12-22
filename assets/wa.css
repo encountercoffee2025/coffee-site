@@ -56,7 +56,7 @@ html[data-style=wa] .catalog-card:hover .catalog-photo,html[data-style=wa] .trea
 html[data-style=wa] .catalog-grid{gap:56px 34px}
 html[data-style=wa] main img:not(.hero-video){filter:saturate(.86)}
 html[data-style=wa] .catalog-grid .catalog-card .catalog-photo img{transition:transform 1.4s cubic-bezier(.2,.6,.2,1)}
-html[data-style=wa] .catalog-overlay{background:linear-gradient(0deg,rgb(28 26 23 / .82),rgb(28 26 23 / .5) 55%,rgb(28 26 23 / 0))}
+html[data-style=wa] .catalog-overlay{background:linear-gradient(0deg,rgb(var(--ov-rgb,28 26 23) / var(--ov-a,.82)),rgb(var(--ov-rgb,28 26 23) / var(--ov-b,.5)) 55%,rgb(var(--ov-rgb,28 26 23) / 0))}
 html[data-style=wa] .catalog-overlay h2,html[data-style=wa] .catalog-overlay h3,html[data-style=wa] .catalog-name{letter-spacing:.14em}
 html[data-style=wa] .catalog-foot{padding:20px 2px 14px;border-bottom:1px solid rgb(var(--line))}
 html[data-style=wa] .card-roasts button[aria-pressed=true],html[data-style=wa] .roast-options button[aria-pressed=true]{border-color:rgb(var(--ink))}
