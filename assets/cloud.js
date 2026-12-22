@@ -239,6 +239,13 @@
         const email = main?.data?.settings?.supportEmail;
         if (email) document.querySelectorAll('.support-email').forEach(a => { a.textContent = email; a.href = 'mailto:' + email });
         if (email) document.querySelectorAll('.support-mailto').forEach(a => { a.href = 'mailto:' + email });
+        const phone = main?.data?.settings?.supportPhone;
+        if (typeof phone === 'string') {
+          const digits = phone.replace(/[^\d+]/g, ''), tel = 'tel:' + (digits.startsWith('0') ? '+886' + digits.slice(1) : digits);
+          document.querySelectorAll('.support-phone').forEach(n => { n.textContent = phone });
+          document.querySelectorAll('.support-tel').forEach(a => { a.href = tel; a.hidden = !phone });
+          document.querySelectorAll('.support-phone-row').forEach(n => { n.hidden = !phone });
+        }
         remember();
       })
       .catch(err => console.warn('雲端資料暫時無法讀取，使用本機資料。', err))

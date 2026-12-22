@@ -1508,5 +1508,10 @@ window.COFFEE_EN = {
   "點心為新鮮製作，下單後約 3–5 個工作天出貨，請盡早享用。": "Treats are baked fresh and ship in about 3–5 business days. Please enjoy them soon.",
   "首次於訂閱當下扣款，之後每期同一日自動以信用卡扣款，扣款後 3–7 個工作天內出貨。": "Your card is charged when you subscribe, then automatically on the same date each cycle. Orders ship within 3–7 business days of billing.",
   "一組兩包，接單後依你選的組合烘焙，約 3–7 個工作天出貨。": "Two bags per set, roasted to order. Ships in about 3–7 business days.",
-  "接單後依你選的焙度烘焙，約 3–7 個工作天出貨。": "Roasted to order at the level you choose; ships in about 3–7 business days."
+  "接單後依你選的焙度烘焙，約 3–7 個工作天出貨。": "Roasted to order at the level you choose; ships in about 3–7 business days.",
+  "客服電話": "Support phone",
+  "，或來電": ", or call ",
+  "客服電話（顯示在頁尾、購物須知與常見問題；留空就不顯示）": "Support phone (shown in the footer, shop policies and FAQ; leave blank to hide)",
+  "例如 02-6609-0986": "e.g. 02-6609-0986",
+  "客服電話只能填數字、空格、-、括號或 +": "The support phone may only contain digits, spaces, -, parentheses or +"
 };

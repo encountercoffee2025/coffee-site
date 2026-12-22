@@ -258,6 +258,7 @@ html[data-lang=en] .shop-nav nav{justify-content:flex-start;column-gap:16px}
 body:not([data-page=admin]) :is(h1+p,.section-kicker,.hero-eyebrow,.hero-description,.flavor-line,.product-origin,.collection-count,.catalog-origin,.catalog-flavors,.gallery-caption,.page-intro>p,.story-pull,.story-beat-label,.story-beat-turn,.roaster-sub,.roast-sub,.roast-label,.sum-kicker,.roast-options span,[data-content="home.footer.tagline"],[data-content^="home.hero.note"],[data-content$=".kicker"],[data-content$=".lead"],[data-content$=".sub"]){font-family:var(--ff-sub)}
 
 /* 手機版內頁：選單收進漢堡按鈕（和首頁一致），右上保留語言切換與購物車 */
+.support-tel[hidden],.support-phone-row[hidden]{display:none!important}.support-phone{white-space:nowrap}
 .shop-actions{display:none}
 @media(max-width:767px){
 .shop-header .shop-nav{flex-direction:row;flex-wrap:wrap;align-items:center;gap:0;padding:12px 0}
