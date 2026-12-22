@@ -73,7 +73,7 @@ export async function releaseExpired(D, now = new Date()) {
   return cancelled.length;
 }
 
-// 建立寄件單：已收款、尚未出貨的超商取貨訂單。成功後記下寄件代碼並填入物流單號。
+// 建立寄件單：已收款、尚未出貨的超商取貨訂單。成功後記下寄件代碼並填入物流單號，「新訂單／已確認」自動改為「備貨中」。
 export async function shipOrder(D, env, id, input = {}) {
   const fail = (status, message) => Object.assign(new Error(message), { status });
   if (!ID.test(id)) throw fail(404, '找不到這筆訂單');
@@ -97,13 +97,15 @@ export async function shipOrder(D, env, id, input = {}) {
     if (attempt) [cur] = await D.get(`orders?id=eq.${id}&select=id,data,version`);
     const next = { ...cur.data, shipment: s, tracking: cur.data.tracking || code, history: [...cur.data.history, { at: s.createdAt, text: `建立${s.label}寄件單，寄件代碼 ${code}${cfg.mode === 'stage' ? '（測試環境）' : ''}` }] };
     if (receiver.name !== cur.data.customer.name || receiver.phone !== cur.data.customer.phone) next.history.push({ at: s.createdAt, text: `寄件收件人：${receiver.name}・${receiver.phone}` });
-    const saved = await D.update(`orders?id=eq.${id}&version=eq.${cur.version}`, { data: next, version: cur.version + 1, updated_at: s.createdAt });
+    if (['new', 'confirmed'].includes(next.status)) { next.status = 'packing'; next.history.push({ at: s.createdAt, text: '已建立寄件單，狀態自動改為備貨中' }) }
+    const saved = await D.update(`orders?id=eq.${id}&version=eq.${cur.version}`, { data: next, status: next.status, version: cur.version + 1, updated_at: s.createdAt });
     if (saved.length) return next;
   }
   throw fail(500, `綠界已建立寄件單（寄件代碼 ${code}），但訂單更新失敗，請把這組代碼記到訂單的物流單號`);
 }
 
-// 物流狀態通知：記錄狀態；送達物流中心時「備貨中」改為「已出貨」，顧客取貨後「已出貨」改為「已完成」
+// 物流狀態通知：記錄狀態；送達物流中心時尚未出貨的訂單改為「已出貨」，顧客取貨後「已出貨」改為「已完成」。
+// 也接受「新訂單／已確認」：2026-12-22 以前建立寄件單不會改狀態，那些訂單才不會停在原地。
 async function logisticsNotice(D, env, params) {
   const cfg = logisticsConfig(env);
   if (!verifyLogisticsMac(params, cfg)) return '0|CheckMacValue Error';
@@ -117,7 +119,7 @@ async function logisticsNotice(D, env, params) {
     if (o.history.some(h => h.text === text)) return '1|OK';
     s.code = code; s.status = params.RtnMsg || code; s.updatedAt = at;
     o.history.push({ at, text });
-    const shippedNow = SENT_CODES.includes(code) && o.status === 'packing';
+    const shippedNow = SENT_CODES.includes(code) && ['new', 'confirmed', 'packing'].includes(o.status);
     if (shippedNow) { o.status = 'shipped'; o.history.push({ at, text: '包裹已送達物流中心，狀態自動改為已出貨' }) }
     if (PICKED_UP_CODES.includes(code) && o.status === 'shipped') { o.status = 'completed'; o.history.push({ at, text: '顧客已取貨，狀態自動改為已完成' }) }
     const saved = await D.update(`orders?id=eq.${id}&version=eq.${row.version}`, { data: o, status: o.status, version: row.version + 1, updated_at: at });

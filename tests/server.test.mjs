@@ -757,6 +757,8 @@ await check('shipment: 7-ELEVEN order gets a signed C2C request, code saved as t
   assert.equal(o.shipment.paymentNo, 'D8858302'); assert.equal(o.shipment.validationNo, '6015');
   assert.equal(o.tracking, 'D88583026015');
   assert.ok(o.history.some(h => h.text.includes('寄件代碼 D88583026015')));
+  assert.equal(o.status, 'packing', 'creating the shipment starts packing'); assert.equal(tables.orders[0].status, 'packing', 'status column follows');
+  assert.equal(o.history.filter(h => h.text.includes('自動改為備貨中')).length, 1);
   assert.equal((await shipReq({ action: 'create-shipment', id: orderId })).status, 200);
   assert.equal(logisticsCalls().length, 1, 'no duplicate shipment');
 });
@@ -814,6 +816,39 @@ await check('logistics notices: signed only; sent → shipped (from packing), pi
   assert.equal(await logisticsNotify({ ...base, AllPayLogisticsID: '999', RtnCode: '2073', RtnMsg: '商品配達買家取貨門市' }), '1|OK', 'unknown shipment is acknowledged but ignored');
 });
 
+
+await check('shipment: confirmed → packing, packing stays; a refused shipment changes nothing', async () => {
+  for (const [from, notes] of [['confirmed', 1], ['packing', 0]]) {
+    reset();
+    const { orderId } = await paidPickup('711');
+    const row = tables.orders[0]; row.data.status = from; row.status = from;
+    assert.equal((await shipReq({ action: 'create-shipment', id: orderId })).status, 200);
+    assert.equal(tables.orders[0].data.status, 'packing'); assert.equal(tables.orders[0].status, 'packing');
+    assert.equal(tables.orders[0].data.history.filter(h => h.text.includes('自動改為備貨中')).length, notes, from);
+  }
+  reset(); logisticsFail = '0|門市已關轉';
+  const bad = await paidPickup('711');
+  assert.equal((await shipReq({ action: 'create-shipment', id: bad.orderId })).status, 502);
+  assert.equal(tables.orders[0].data.status, 'new'); assert.equal(tables.orders[0].status, 'new');
+  logisticsFail = '';
+});
+
+await check('logistics notices: a new order with a code goes all the way without manual steps; older new/confirmed orders are not stuck; cancelled stays cancelled', async () => {
+  const notice = (id, RtnCode, RtnMsg) => logisticsNotify({ MerchantID: '2000933', MerchantTradeNo: id, AllPayLogisticsID: '3805223', LogisticsType: 'CVS', LogisticsSubType: 'UNIMARTC2C', RtnCode, RtnMsg });
+  reset();
+  const a = await paidPickup('711');
+  await shipReq({ action: 'create-shipment', id: a.orderId });
+  await notice(a.orderId, '2030', '物流中心驗收成功'); assert.equal(tables.orders[0].data.status, 'shipped'); assert.equal(tables.orders[0].status, 'shipped');
+  await notice(a.orderId, '2067', '消費者成功取件'); assert.equal(tables.orders[0].data.status, 'completed');
+  for (const [from, to] of [['new', 'shipped'], ['confirmed', 'shipped'], ['cancelled', 'cancelled']]) {
+    reset();
+    const { orderId } = await paidPickup('711');
+    await shipReq({ action: 'create-shipment', id: orderId });
+    const row = tables.orders[0]; row.data.status = from; row.status = from;
+    await notice(orderId, '2030', '物流中心驗收成功');
+    assert.equal(tables.orders[0].data.status, to, from);
+  }
+});
 
 await check('shipment: sender secrets are trimmed, and a malformed sender is explained before calling ECPay', async () => {
   // 正式模式：物流用另一組金鑰（ECPAY_LOGISTICS_HASH_*），也順便測這個覆寫設定
