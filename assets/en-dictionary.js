@@ -1538,5 +1538,18 @@ window.COFFEE_EN = {
   "紫紺": "Deep purple",
   "梅鼠": "Plum grey",
   "米紙": "Rice paper",
-  "白茶": "Pale tea"
+  "白茶": "Pale tea",
+  "我們不賣庫存豆。你買的每一包咖啡，都是收到訂單後才新鮮烘焙。": "We never sell coffee from old stock. Every bag you buy is freshly roasted after your order comes in.",
+  "收到訂單": "You order",
+  "新鮮烘焙": "We roast it fresh",
+  "3–7 個工作天出貨": "Ships in 3–7 business days",
+  "下單後才新鮮烘焙": "Freshly roasted after you order",
+  "不賣庫存豆，收到你的訂單後才為你現烘。": "Never from old stock. We roast it for you after your order comes in.",
+  "下單後才烘焙（首頁與咖啡選購共用）": "Roasted to order (shared by the homepage and shop)",
+  "下單後才烘焙（每個商品頁的價格下方）": "Roasted to order (below the price on every product page)",
+  "一組兩包，都是已經烘焙好的咖啡豆，約 3–7 個工作天出貨。": "Two bags per set, already roasted. Ships in about 3–7 business days.",
+  "活動咖啡是已經烘焙好的豆子，約 3–7 個工作天出貨。": "Event coffee is already roasted. Ships in about 3–7 business days.",
+  "約 3–7 個工作天出貨；出貨時會再寄信通知你。": "Ships in about 3–7 business days. We'll email you when it ships.",
+  "正在為你準備訂單。": "We're preparing your order.",
+  "訂單包裝中，出貨時會再寄信通知你。": "Your order is being packed. We'll email you when it ships."
 };

@@ -28,7 +28,7 @@ html[data-style=wa][data-hero=f] .hero-buy:hover{gap:18px}
 html[data-style=wa][data-hero=f] .hero-buy::before{content:'';width:8px;height:8px;background:rgb(var(--shu))}
 
 /* 標題與段落：字距放寬，標題斷行平均；小標前一枚朱紅方印 */
-html[data-style=wa] h1,html[data-style=wa] h2,html[data-style=wa] h3{letter-spacing:.12em;font-weight:300;text-wrap:pretty}
+html[data-style=wa] h1,html[data-style=wa] h2,html[data-style=wa] h3{letter-spacing:.12em;font-weight:300;text-wrap:balance}
 html[data-style=wa] .section-heading h2,html[data-style=wa] main h1:not(#hero-title){font-size:clamp(26px,3vw,40px);line-height:1.75}
 html[data-style=wa] .section-heading{margin-bottom:56px}
 html[data-style=wa] .section-kicker{display:flex;align-items:center;gap:14px;color:rgb(var(--muted));letter-spacing:.34em}

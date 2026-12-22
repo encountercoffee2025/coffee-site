@@ -179,7 +179,24 @@ body:has(.social-float) .footer-bottom{padding-right:90px}
 /* 品牌故事 03：烘焙機上方小標（2026-11-01） */
 .story-chapter .roast-sub{font-size:clamp(17px,1.8vw,22px);line-height:1.5;margin:0 0 22px;color:rgb(var(--ink))}
 /* 標題只在標點處換行（中文不從詞中間斷開），太長時仍可斷行避免爆版 */
-.story-chapter h2,.clean-home h2{word-break:keep-all;overflow-wrap:anywhere}
+/* 中文斷行（typeset.js）：標題依標點分段換行，詞與段落結尾的字不拆開 */
+tw-p{display:inline-block;max-width:100%;text-wrap:balance}
+tw-w{white-space:nowrap}
+.policy-main .policy-table th{white-space:nowrap}.policy-main td{text-wrap:balance}
+body:not([data-page=admin]) button{text-wrap:balance}
+/* 內頁上方選單：文字與 logo、語言按鈕上下置中（和首頁一致） */
+@media(min-width:981px){.shop-header .shop-nav>nav{align-items:center}}
+@media(max-width:359px){html .shop-header .shop-nav .brand>small{display:none}}
+@media(min-width:981px) and (max-width:1200px){html[data-lang=en] .shop-header .shop-nav>nav{gap:10px 13px;font-size:11px;letter-spacing:.02em}html[data-lang=en] .shop-header .shop-nav>nav a{letter-spacing:.02em}}
+/* 平板：頁尾四欄並排（原本「顧客支援」擠成一排，每欄只剩一兩個字） */
+@media(min-width:768px) and (max-width:980px){
+  .footer-top{grid-template-columns:1.55fr .75fr .95fr 1.2fr;gap:20px}
+  .footer-brand .store-brand{white-space:nowrap}
+  .footer-top>div:last-child{grid-column:auto;display:block}
+  .footer-top h2,.footer-top>div:last-child h2{margin-bottom:14px}
+  .footer-top>div:last-child a{display:block}
+}
+.story-chapter h2,.clean-home h2{overflow-wrap:break-word}
 @media(max-width:767px){.story-chapter .roast-sub{font-size:17px;margin-bottom:14px}}
 
 /* 頁尾客服信箱（綠界審核要求可見聯絡方式）：長信箱可換行 */
@@ -257,10 +274,10 @@ html[data-lang=en] .shop-nav nav{justify-content:flex-start;column-gap:16px}
 /* 副標與說明文字：霞鶩文楷 Light */
 body:not([data-page=admin]) :is(h1+p,.section-kicker,.hero-eyebrow,.hero-description,.flavor-line,.product-origin,.collection-count,.catalog-origin,.catalog-flavors,.gallery-caption,.page-intro>p,.story-pull,.story-beat-label,.story-beat-turn,.roaster-sub,.roast-sub,.roast-label,.sum-kicker,.roast-options span,[data-content="home.footer.tagline"],[data-content^="home.hero.note"],[data-content$=".kicker"],[data-content$=".lead"],[data-content$=".sub"]){font-family:var(--ff-sub)}
 
-/* 手機版內頁：選單收進漢堡按鈕（和首頁一致），右上保留語言切換與購物車 */
+/* 手機與平板內頁：選單收進漢堡按鈕（和首頁一致），右上保留語言切換與購物車 */
 .support-tel[hidden],.support-phone-row[hidden]{display:none!important}.support-phone{white-space:nowrap}
 .shop-actions{display:none}
-@media(max-width:767px){
+@media(max-width:980px){
 .shop-header .shop-nav{flex-direction:row;flex-wrap:wrap;align-items:center;gap:0;padding:12px 0}
 .shop-actions{display:flex;align-items:center;gap:2px;margin-left:auto}
 .shop-actions .language-switch{position:static;margin:0 6px 0 0}
@@ -270,4 +287,25 @@ body:not([data-page=admin]) :is(h1+p,.section-kicker,.hero-eyebrow,.hero-descrip
 .shop-header .shop-nav>nav{display:none;flex-basis:100%;flex-direction:column;align-items:stretch;gap:0;margin-top:10px;border-top:1px solid rgb(var(--line))}
 .shop-header.is-menu-open .shop-nav>nav{display:flex}
 .shop-header .shop-nav>nav a{min-height:50px;font-size:15px;border-bottom:1px solid rgb(var(--line))}
+}
+
+/* 下單後才烘焙：首頁、咖啡選購的說明區塊，與商品頁價格下方的一行 */
+.fresh-band{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px 48px;align-items:center;margin:0 0 34px;padding:26px 30px;border:1px solid rgb(var(--line));border-left:3px solid rgb(var(--shu,var(--primary)));background:rgb(var(--card))}
+.fresh-title{margin:0;font-size:22px;line-height:1.5}
+.fresh-copy>p{margin:8px 0 0;font-size:14px;line-height:1.9;color:rgb(var(--muted))}
+.fresh-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:0;padding:0;list-style:none}
+.fresh-steps li{position:relative;padding-top:20px;font-size:13px;line-height:1.6;text-align:center}
+.fresh-steps li::before{content:'';position:absolute;top:2px;left:50%;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:rgb(var(--ink))}
+.fresh-steps li:nth-child(2)::before{background:rgb(var(--shu,var(--primary)))}
+.fresh-steps li+li::after{content:'';position:absolute;top:6px;right:calc(50% + 12px);width:calc(100% - 24px);border-top:1px solid rgb(var(--line))}
+.fresh-line{margin:-8px 0 20px;padding-left:12px;border-left:2px solid rgb(var(--shu,var(--primary)));font-size:13px;line-height:1.8;color:rgb(var(--muted))}
+.fresh-line strong{display:block;font-weight:500;color:rgb(var(--ink))}
+@media(min-width:768px) and (max-width:1100px){
+.fresh-band{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:24px 28px;padding:24px}
+.fresh-steps li{font-size:12px}
+}
+@media(max-width:767px){
+.fresh-band{grid-template-columns:minmax(0,1fr);gap:18px;margin-bottom:26px;padding:20px 18px}
+.fresh-title{font-size:19px}
+.fresh-steps li{font-size:12px}
 }

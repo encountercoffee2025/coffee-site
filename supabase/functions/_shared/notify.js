@@ -26,7 +26,7 @@ export function customerEmail(o, site, link) {
   const rows = o.items.map(i => `<tr><td style="padding:8px 0;border-bottom:1px solid #eee">${escapeHTML(lineSpec(i))}</td><td style="padding:8px 0;border-bottom:1px solid #eee;text-align:right;white-space:nowrap">× ${i.quantity}</td><td style="padding:8px 0 8px 12px;border-bottom:1px solid #eee;text-align:right;white-space:nowrap">${money(i.price * i.quantity)}</td></tr>`).join('');
   const html = `<div style="font-family:'Noto Sans TC',Arial,sans-serif;color:#292d29;max-width:560px;margin:auto;line-height:1.7">
 <h1 style="font-size:22px;font-weight:600">謝謝你的訂購，${escapeHTML(o.customer.name)}。</h1>
-<p>我們已收到你的付款。咖啡會依你選擇的焙度烘焙，約 3–7 個工作天出貨。${o.frozenShipping !== undefined ? '冷凍甜點會另外以冷凍包裹寄出。' : ''}</p>
+<p>我們已收到你的付款。${o.items.some(i => i.kind !== 'treat' && i.price > 0) ? '咖啡會依你選擇的焙度烘焙，' : ''}約 3–7 個工作天出貨。${o.frozenShipping !== undefined ? '冷凍甜點會另外以冷凍包裹寄出。' : ''}</p>
 <p style="color:#6b6458">訂單編號 <strong>${escapeHTML(o.id)}</strong></p>
 <table style="width:100%;border-collapse:collapse;font-size:14px">${rows}
 ${o.shipping - (o.frozenShipping || 0) || !o.frozenShipping ? `<tr><td style="padding:8px 0">運費（${escapeHTML(deliveryLabel(o.delivery))}）</td><td></td><td style="text-align:right">${money(o.shipping - (o.frozenShipping || 0))}</td></tr>` : ''}

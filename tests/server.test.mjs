@@ -1037,4 +1037,13 @@ await check('coupons: preview is limited to 30 tries per visitor in 10 minutes',
   assert.equal(blocked.status, 429); assert.match((await blocked.json()).error, /10 分鐘/);
 });
 
+await check('paid email: event coffee is already roasted, so only paid coffee mentions roasting', async () => {
+  const { customerEmail } = await import('../supabase/functions/_shared/notify.js');
+  const order = items => ({ id: 'YY-1', total: 60, shipping: 60, delivery: '711', customer: { name: 'A', phone: '0912345678', address: 'B' }, items });
+  const event = { name: '初遇', quantity: 1, price: 0, grams: 200, roast: 'light-medium+medium-dark' }, bean = { name: '耶加雪菲', quantity: 1, price: 380, grams: 200, roast: 'light-medium' };
+  assert.doesNotMatch(customerEmail(order([event]), 'https://x.test').html, /焙度烘焙/);
+  assert.match(customerEmail(order([event]), 'https://x.test').html, /約 3–7 個工作天出貨/);
+  assert.match(customerEmail(order([event, bean]), 'https://x.test').html, /依你選擇的焙度烘焙/);
+});
+
 console.log(`${results.length} server checks passed`);

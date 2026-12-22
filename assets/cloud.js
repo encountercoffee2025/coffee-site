@@ -33,8 +33,9 @@
   const CONTENT_CACHE = 'encounter-content-v1';
   const okImage = src => typeof src === 'string' && (/^https:\/\//.test(src) || (/^assets\/[\w./-]+$/.test(src) && !src.includes('..')));
   // 可編輯的文字是元素開頭的文字與換行；後面的子元素（例如按鈕箭頭）保留不動。
-  const leadNodes = el => { const out = []; for (const n of el.childNodes) { if (n.nodeType === 3 || n.nodeName === 'BR') out.push(n); else break } return out };
-  const readText = el => leadNodes(el).map(n => n.nodeName === 'BR' ? '\n' : n.nodeValue.replace(/\s+/g, ' ')).join('').replace(/ *\n */g, '\n').trim();
+  // typeset.js 為了斷行加的標記（tw-p、tw-w、wbr）也算文字的一部分。
+  const leadNodes = el => { const out = []; for (const n of el.childNodes) { if (n.nodeType === 3 || /^(BR|WBR|TW-P|TW-W)$/.test(n.nodeName)) out.push(n); else break } return out };
+  const readText = el => leadNodes(el).map(n => n.nodeName === 'BR' ? '\n' : n.textContent.replace(/\s+/g, ' ')).join('').replace(/ *\n */g, '\n').trim();
   function writeText(el, value) {
     leadNodes(el).forEach(n => n.remove());
     const parts = String(value).split('\n'), frag = document.createDocumentFragment();
