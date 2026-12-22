@@ -1,0 +1,90 @@
+/* 和風・間（正式樣式，2026-12-22 上線）── 套用於 <html data-style="wa"> 的前台頁面，最後載入以覆蓋 home/commerce/responsive.css。生成米紙、墨色文字、朱紅只用在印章與記號、藍鼠色當輔助色。線條細、留白多、直角。只換外觀，不動結構。 */
+html[data-style=wa]{--paper:243 238 227;--card:248 244 236;--stage:229 222 207;--ink:38 36 33;--muted:108 102 92;--line:212 203 186;--primary:43 41 38;--primary-hover:168 66 46;--on-primary:246 242 233;--accent:66 88 104;--on-accent:246 242 233;--highlight:226 214 190;--shu:168 66 46}
+html[data-style=wa] body{letter-spacing:.04em;background-color:rgb(var(--paper));background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .27 0 0 0 0 .2 0 0 0 .075 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.003 .09' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .34 0 0 0 0 .25 0 0 0 .07 -.02'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E")}
+html[data-style=wa] ::selection{background:rgb(var(--shu) / .18)}
+html[data-style=wa] :focus-visible{outline:1px solid rgb(var(--shu));outline-offset:3px}
+
+/* 頁首：米紙半透明，細線；目前所在的頁面下方有一道朱紅線 */
+html[data-style=wa] .site-header.is-scrolled,html[data-style=wa][data-hero=f] .site-header:not(.is-menu-open),html[data-style=wa] .shop-header{background:rgb(var(--paper) / .93);backdrop-filter:blur(6px);color:rgb(var(--ink));border-bottom:1px solid rgb(var(--line))}
+html[data-style=wa] .brand>span{letter-spacing:.24em}
+html[data-style=wa] .brand>small{letter-spacing:.3em;display:flex;align-items:center;gap:8px}
+html[data-style=wa] .brand>small::after{content:'';width:7px;height:7px;background:rgb(var(--shu));flex:none}
+html[data-style=wa] :is(.site-header,.shop-header) nav>a{letter-spacing:.16em;background:linear-gradient(rgb(var(--shu)),rgb(var(--shu))) 50% 100%/0 1px no-repeat;transition:background-size .5s,color .3s}
+html[data-style=wa] :is(.site-header,.shop-header) nav>a:hover{background-size:100% 1px}
+html[data-style=wa] body[data-page=home] :is(.site-header,.shop-header) nav>a[href="index.html"],
+html[data-style=wa] :is(body[data-page=catalog],body[data-page=product]) :is(.site-header,.shop-header) nav>a[href="shop.html"],
+html[data-style=wa] body[data-page=treats] :is(.site-header,.shop-header) nav>a[href="treats.html"],
+html[data-style=wa] body[data-page=subscribe] :is(.site-header,.shop-header) nav>a[href="subscribe.html"],
+html[data-style=wa] body[data-page=editorial] :is(.site-header,.shop-header) nav>a[href="story.html"],
+html[data-style=wa] body[data-page=checkout] :is(.site-header,.shop-header) nav>a[href="checkout.html"],
+html[data-style=wa] body[data-page=lookup] :is(.site-header,.shop-header) nav>a[href="orders.html"]{background-size:100% 1px;color:rgb(var(--ink))}
+
+/* 首頁主視覺：像掛軸一樣加一道內框 */
+html[data-style=wa] .coffee-hero::after{content:'';position:absolute;inset:22px;border:1px solid rgb(255 250 242 / .3);pointer-events:none;z-index:1}
+html[data-style=wa] .coffee-hero .hero-overlay{background:linear-gradient(180deg,rgb(20 18 15 / .1) 40%,rgb(20 18 15 / .5))}
+html[data-style=wa] .hero-video{filter:saturate(.82) contrast(.96)}
+html[data-style=wa][data-hero=f] .hero-buy{font-size:14px;letter-spacing:.32em;text-decoration:none;padding-bottom:8px;border-bottom:1px solid rgb(255 250 242 / .7);display:inline-flex;align-items:center;gap:12px;transition:gap .5s,opacity .3s}
+html[data-style=wa][data-hero=f] .hero-buy:hover{gap:18px}
+html[data-style=wa][data-hero=f] .hero-buy::before{content:'';width:8px;height:8px;background:rgb(var(--shu))}
+
+/* 標題與段落：字距放寬，標題斷行平均；小標前一枚朱紅方印 */
+html[data-style=wa] h1,html[data-style=wa] h2,html[data-style=wa] h3{letter-spacing:.12em;font-weight:300;text-wrap:pretty}
+html[data-style=wa] .section-heading h2,html[data-style=wa] main h1:not(#hero-title){font-size:clamp(26px,3vw,40px);line-height:1.75}
+html[data-style=wa] .section-heading{margin-bottom:56px}
+html[data-style=wa] .section-kicker{display:flex;align-items:center;gap:14px;color:rgb(var(--muted));letter-spacing:.34em}
+html[data-style=wa] .section-kicker::before{content:'';width:9px;height:9px;background:rgb(var(--shu));flex:none}
+html[data-style=wa] :is(.catalog-overlay,.catalog-card,.treat-card,.clean-ai,.clean-steps) .section-kicker{gap:0;letter-spacing:.24em}
+html[data-style=wa] :is(.catalog-overlay,.catalog-card,.treat-card,.clean-ai,.clean-steps) .section-kicker::before{display:none}
+html[data-style=wa] p{line-height:2.15}
+html[data-style=wa] .section-space{padding-block:120px}
+html[data-style=wa] main>.section-space+.section-space{border-top:1px solid rgb(var(--line))}
+html[data-style=wa] .text-link{letter-spacing:.2em;border-bottom-color:rgb(var(--ink) / .55)}
+html[data-style=wa] .text-link:hover{color:rgb(var(--shu));border-bottom-color:rgb(var(--shu))}
+html[data-style=wa] :is(.catalog-foot strong,.detail-price,.treat-card strong){font-variant-numeric:tabular-nums;letter-spacing:.06em}
+
+/* 全部改直角，去掉陰影 */
+html[data-style=wa] :is(button,input,select,textarea,.primary-button,.secondary-button,.story-video,.story-video video,.roaster-card,.ship-zone,.offer-card,.catalog-card,.treat-card,.gallery-main,.gallery-thumbs img,li.is-ai,.story-origin-steps li,.story-origin-step,.clean-ai,.order-summary,.fresh-roast-note,.free-ship,.free-ship-bar,.free-ship-bar>span,.treat-temp,figcaption){border-radius:0}
+html[data-style=wa] :is(.catalog-card,.treat-card,.roaster-card,.ship-zone,.story-video,.order-summary,.fresh-roast-note){box-shadow:none}
+html[data-style=wa] .primary-button{letter-spacing:.24em;transition:background .35s}
+html[data-style=wa] :is(input,select,textarea){background-color:rgb(var(--card) / .75);border-color:rgb(var(--line))}
+html[data-style=wa] .catalog-toolbar{background:transparent;border:1px solid rgb(var(--line))}
+
+/* 商品卡：無外框，像畫冊的一頁；圖片外一圈細線，滑過時線變深 */
+html[data-style=wa] .catalog-card,html[data-style=wa] .treat-card{background:transparent;border:0}
+html[data-style=wa] .catalog-photo,html[data-style=wa] .treat-card>img{outline:1px solid rgb(var(--line));outline-offset:6px;transition:outline-color .6s}
+html[data-style=wa] .catalog-card:hover .catalog-photo,html[data-style=wa] .treat-card:hover>img{outline-color:rgb(var(--ink) / .45)}
+html[data-style=wa] .catalog-grid{gap:56px 34px}
+html[data-style=wa] main img:not(.hero-video){filter:saturate(.86)}
+html[data-style=wa] .catalog-grid .catalog-card .catalog-photo img{transition:transform 1.4s cubic-bezier(.2,.6,.2,1)}
+html[data-style=wa] .catalog-overlay{background:linear-gradient(0deg,rgb(28 26 23 / .82),rgb(28 26 23 / .5) 55%,rgb(28 26 23 / 0))}
+html[data-style=wa] .catalog-overlay h2,html[data-style=wa] .catalog-overlay h3,html[data-style=wa] .catalog-name{letter-spacing:.14em}
+html[data-style=wa] .catalog-foot{padding:20px 2px 14px;border-bottom:1px solid rgb(var(--line))}
+html[data-style=wa] .card-roasts button[aria-pressed=true],html[data-style=wa] .roast-options button[aria-pressed=true]{border-color:rgb(var(--ink))}
+
+/* 商品頁步驟數字、故事頁的「火／風」改成方印 */
+html[data-style=wa] .step-badge{border-radius:0;background:rgb(var(--ink));font-size:10px}
+html[data-style=wa] .roaster-mark{border-radius:2px;background:rgb(var(--shu));color:#fbf4e8;box-shadow:inset 0 0 0 3px rgb(var(--shu)),inset 0 0 0 4px rgb(251 244 232 / .5);transform:rotate(-3deg)}
+html[data-style=wa] .clean-ai{border-left-color:rgb(var(--shu))}
+html[data-style=wa] figcaption{border-color:rgb(var(--line))}
+
+/* 問答與故事頁 */
+html[data-style=wa] .faq-list summary{letter-spacing:.1em}
+html[data-style=wa] .faq-list summary>span[aria-hidden]{color:rgb(var(--shu))}
+html[data-style=wa] .roaster-card{background:transparent;border:1px solid rgb(var(--line))}
+
+/* 頁尾：墨色，上半部淡淡的青海波 */
+html[data-style=wa] .site-footer{--primary:36 34 31;--on-primary:236 230 218;position:relative;isolation:isolate}
+html[data-style=wa] .site-footer::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:url(seigaiha.svg) 0 0/64px 32px;-webkit-mask-image:linear-gradient(180deg,#000,transparent 75%);mask-image:linear-gradient(180deg,#000,transparent 75%)}
+html[data-style=wa] .site-footer .brand>small::after{background:rgb(var(--shu))}
+
+@media(max-width:767px){
+  html[data-style=wa] .section-space{padding-block:76px}
+  html[data-style=wa] .section-heading{margin-bottom:34px}
+  html[data-style=wa] .coffee-hero::after{inset:12px}
+  html[data-style=wa] .section-heading h2,html[data-style=wa] main h1:not(#hero-title){font-size:25px}
+  html[data-style=wa] .catalog-grid{gap:44px}
+}
+/* 結帳頁免運提示：墨色底，進度條用朱紅 */
+html[data-style=wa] .free-ship{background:rgb(var(--ink));color:rgb(var(--on-primary));border-left-color:rgb(var(--shu));box-shadow:none}
+html[data-style=wa] .free-ship-bar{height:4px;background:rgb(var(--on-primary) / .18)}
+html[data-style=wa] .free-ship-bar span{background:rgb(var(--shu))}
