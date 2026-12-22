@@ -51,7 +51,8 @@
   document.getElementById('clear-search').addEventListener('click',()=>{search='';filterCoffee();collectionTitle.focus({preventScroll:true})});
   const searchDialog=document.getElementById('coffee-search');
   document.getElementById('search-open').addEventListener('click',()=>{closeMenu();closeThemes();searchDialog.showModal();document.getElementById('coffee-search-input').focus()});
-  document.getElementById('coffee-search-form').addEventListener('submit',event=>{event.preventDefault();search=document.getElementById('coffee-search-input').value.trim().toLocaleLowerCase();filterCoffee();searchDialog.close();document.getElementById('products').scrollIntoView({behavior:reducedMotion.matches?'instant':'smooth'});collectionTitle.focus({preventScroll:true})});
+  // 搜尋全部咖啡：帶著關鍵字到選購頁（首頁只放 3 款精選，搜不到的豆子在選購頁找得到）
+  document.getElementById('coffee-search-form').addEventListener('submit',event=>{event.preventDefault();const q=document.getElementById('coffee-search-input').value.trim();location.href=window.CoffeeI18n.localLink('shop.html'+(q?'?q='+encodeURIComponent(q):''))});
 
   const processImages=[
     {src:'assets/ea2b33f262c8.jpg',alt:'產地工作者挑選咖啡果實'},

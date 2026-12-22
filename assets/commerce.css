@@ -294,3 +294,15 @@ fieldset.content-item{border:1px solid #d9ddd4;padding:14px 16px;margin:0 0 14px
 .pe .fit-frame{position:relative;aspect-ratio:4/5;overflow:hidden;background:#fff;border:1px solid #d9cfbf;cursor:grab;touch-action:none;user-select:none}.pe .fit-frame:active{cursor:grabbing}.pe .fit-frame>img{position:absolute;pointer-events:none}.pe .fit-frame .catalog-overlay{pointer-events:none}
 .pe .fit-controls label{display:grid;grid-template-columns:36px minmax(0,1fr) 48px;gap:10px;align-items:center;margin:14px 0 0}.pe .fit-controls input[type=range]{padding:0;border:0;background:none;accent-color:#6f4a2f}.pe .fit-controls output{font-size:12px;text-align:right;font-variant-numeric:tabular-nums}.pe .fit-reset{margin-top:18px}
 @media(max-width:767px){.pe .fit-panel{grid-template-columns:1fr}.pe .fit-frame{width:min(240px,100%)}}
+
+/* 文案審查（2026-12）：欄位提示、商品介紹、活動商品說明、月費即將開放、沒有點心時隱藏入口、待烘清單 */
+.field-hint{display:block;margin-top:6px;font-size:12px;line-height:1.6;color:rgb(var(--muted));font-weight:400}
+.detail-lede{margin:14px 0 4px;max-width:34em;color:rgb(var(--muted));font-size:14px;line-height:1.9}
+.event-note{margin:6px 0 20px}
+.sub-soon{margin:0 0 28px;font-size:13px}
+.sub-soon strong{color:rgb(var(--ink))}
+html[data-no-treats] a[href*="treats.html"],html[data-no-treats] #home-treats{display:none!important}
+.roast-queue .panel-heading small{color:rgb(var(--muted));font-size:12px}
+.roast-queue-note{display:block;font-size:11px;color:rgb(var(--muted))}
+.roast-queue-hint{margin-top:12px;font-size:12px}
+.brew-grid .rest-split{display:block;font-size:14px;line-height:1.6}
