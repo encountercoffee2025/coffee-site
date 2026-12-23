@@ -1,0 +1,26 @@
+import assert from 'node:assert/strict';
+import { buyerCancelBlock, publicOrder } from '../supabase/functions/_shared/core.js';
+import { customerEmail, shippedEmail, orderListEmail } from '../supabase/functions/_shared/notify.js';
+const base = { id: 'EC1', createdAt: '2026-12-22T00:00:00Z', payment: 'paid', status: 'packing', delivery: '711', shipping: 60, subtotal: 0, total: 60, customer: { name: '林小美', phone: '0912345678', email: 'a@b.c', address: '測試門市' }, store: { name: '測試門市' }, items: [{ productId: 'e', name: '初遇', grams: 200, label: '100g咖啡豆 2 包', price: 0, quantity: 1, roast: 'light-medium+medium-dark', grind: 'whole' }], history: [], ecpay: { tradeNo: 'x', merchantTradeNo: 'y' } };
+const dropped = { ...base, shipment: { paymentNo: 'J9', validationNo: '1', status: '賣家已到門市寄件', code: '2068' } };
+assert.match(publicOrder(base).cancelNote, /已經開始備貨/);
+assert.equal(publicOrder(dropped).cancelNote, '');
+assert.equal(publicOrder(dropped).canCancel, false);
+for (const status of ['new', 'confirmed', 'packing', 'shipped', 'completed']) assert.ok(buyerCancelBlock({ ...dropped, status }), status);
+console.log('PASS parcels handed to the store can never be cancelled online, and the page does not mention cancelling');
+const at = (code, status, x = {}) => publicOrder({ ...base, shipment: { ...dropped.shipment, code, status }, ...x }).shipment;
+assert.equal(at('3032', '賣家已到門市寄件').dropped, true);
+assert.equal(at('300', '訂單處理中(綠界已收到訂單資料)').dropped, false);
+const later = { ...dropped, shipment: { ...dropped.shipment, code: '7019', status: '寄件包裹異常，協尋中' }, history: [{ at: '', text: '物流狀態：賣家已到門市寄件（2068，2026/12/22 18:00:00）' }] };
+assert.equal(publicOrder(later).shipment.dropped, true); assert.ok(buyerCancelBlock(later)); assert.equal(publicOrder(later).shipment.trouble, true);
+for (const [c, s] of [['2074', '買家未取包裹，將退回物流中心'], ['3020', '買家未取包裹，將退回物流中心'], ['2101', '門市關轉店'], ['7006', '包裹遺失，進入賠償程序'], ['7036', '貨件破損，請洽客服']]) assert.equal(at(c, s, { status: 'shipped' }).trouble, true, c);
+for (const [c, s] of [['2041', '物流中心理貨中'], ['2030', '物流中心驗收成功'], ['2073', '包裹配達取件門市'], ['2067', '買家已到店取貨'], ['4444', '訂單建立失敗'], ['7013', '訂單超過驗收期限（賣家未出貨）'], ['9999', '訂單取消']]) assert.equal(at(c, s, { status: 'shipped' }).trouble, false, c);
+for (const c of ['2073', '2098', '3018', '3029']) assert.equal(at(c, 'x', { status: 'shipped' }).arrived, true, c);
+console.log('PASS shipment codes follow the ECPay status table');
+const mail = customerEmail(base, 'https://x.test').html; assert.ok(!mail.includes('0912345678')); assert.match(mail, /末三碼 678/);
+console.log('PASS the confirmation email shows only the last three digits of the phone');
+const all = [customerEmail(base, 'https://x.test', 'https://x.test/a'), shippedEmail(dropped, 'https://x.test', 'https://x.test/a'), orderListEmail([{ data: dropped, token: 't' }], 'https://x.test')];
+for (const m of all) { assert.doesNotMatch(m.html + m.subject, /賣家|undefined|null|NaN|客服/); assert.match(m.subject, /^一遇[ ｜]/) }
+assert.match(all[2].html, /已出貨/);
+assert.doesNotMatch(customerEmail({ ...base, customer: { ...base.customer, name: '<b>x' } }, 'https://x.test').html, /<b>x/);
+console.log('PASS customer emails: no seller wording, no missing values, names are escaped');

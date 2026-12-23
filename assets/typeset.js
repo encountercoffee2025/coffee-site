@@ -10,7 +10,7 @@
 
   const CJK = /[\u3400-\u9fff]/, SKIP = 'script,style,noscript,textarea,select,input,svg,tw-p,tw-w,[data-no-typeset]';
   const CLOSE = /^[，。、；：！？」』）》〉】・．,.!?:;)\]…—～%]+$/, OPEN = /[「『（《〈【(\[]$/;
-  const HEADS = 'h1,h2,h3,summary,.catalog-name', HEAD_TAIL = 4, BODY_TAIL = 6;
+  const HEADS = 'h1,h2,h3,summary,.catalog-name,.order-note span,.order-cancel small', HEAD_TAIL = 4, BODY_TAIL = 6;
   const segmenter = window.Intl?.Segmenter ? new Intl.Segmenter('zh-Hant', { granularity: 'word' }) : null;
   const size = s => s.replace(/[\s，。、；：！？「」『』（）《》〈〉【】・．,.!?:;()…—～]/g, '').length;
 

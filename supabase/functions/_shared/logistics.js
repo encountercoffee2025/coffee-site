@@ -97,4 +97,8 @@ export function printForm(shipment, cfg, mode = '1') {
 }
 
 // 物流狀態代碼：送達物流中心＝已寄出；顧客取貨成功＝完成
-export const SENT_CODES = ['2030', '3024'], ARRIVED_CODES = ['2073', '3018'], PICKED_UP_CODES = ['2067', '3022'];
+// 代碼照綠界「物流貨態代碼一覽表」（7-ELEVEN 交貨便、全家店到店）；2098、3029 是重新配達到取件門市
+export const DROPPED_CODES = ['2068', '3032'], SENT_CODES = ['2030', '3024'], ARRIVED_CODES = ['2073', '2098', '3018', '3029'], PICKED_UP_CODES = ['2067', '3022'];
+// 建立失敗、取消、逾期未寄件是我們要處理的事，不讓客人看到；其餘沒取、退回、關店、遺失、破損才算配送有狀況
+const INTERNAL_CODES = ['300', '310', '4444', '7013', '7014', '9999'];
+export const shipmentTrouble = s => Boolean(s) && ![...INTERNAL_CODES, ...DROPPED_CODES, ...SENT_CODES, ...ARRIVED_CODES, ...PICKED_UP_CODES].includes(String(s.code)) && /未取|未領|退|關轉|異常|遺失|破損|超材|無取件門市/.test(s.status || '');

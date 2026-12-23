@@ -139,7 +139,7 @@
     try { res = await fetch(CLOUD_URL + '/functions/v1/checkout' + query, { method, headers: { apikey: CLOUD_KEY, ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined, cache: 'no-store' }) }
     catch (_) { throw new Error('網路連線失敗，請稍後再試') }
     const json = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(json.error || '系統忙碌，請稍後再試');
+    if (!res.ok) throw Object.assign(new Error(json.error || '系統忙碌，請稍後再試'), { status: res.status });
     return json;
   }
   function goPay(payment) {

@@ -1551,5 +1551,19 @@ window.COFFEE_EN = {
   "活動咖啡是已經烘焙好的豆子，約 3–7 個工作天出貨。": "Event coffee is already roasted. Ships in about 3–7 business days.",
   "約 3–7 個工作天出貨；出貨時會再寄信通知你。": "Ships in about 3–7 business days. We'll email you when it ships.",
   "正在為你準備訂單。": "We're preparing your order.",
-  "訂單包裝中，出貨時會再寄信通知你。": "Your order is being packed. We'll email you when it ships."
+  "訂單包裝中，出貨時會再寄信通知你。": "Your order is being packed. We'll email you when it ships.",
+  "開始備貨或烘焙前可以在這裡取消，會全額退款到原信用卡。": "You can cancel here before we start packing or roasting; the full amount is refunded to your card.",
+  "付款後的訂單，才能在這裡取消。": "Only paid orders can be cancelled here.",
+  "包裹已經寄出，沒辦法取消。": "Your parcel has been sent, so the order can no longer be cancelled.",
+  "這筆訂單已經取消了。": "This order has already been cancelled.",
+  "已經開始備貨，沒辦法在這裡取消。想取消，請來信告訴我們訂單編號。": "We have started preparing your order, so it can no longer be cancelled here. To cancel, please email us your order number.",
+  "咖啡已經開始烘焙，沒辦法取消。需要幫忙，請來信告訴我們。": "We have started roasting your coffee, so the order can no longer be cancelled. If you need help, please email us.",
+  "月費訂購想取消，請來信告訴我們。": "To cancel a subscription, please email us.",
+  "這筆訂單沒辦法在這裡退款，請來信告訴我們。": "This order cannot be refunded here. Please email us.",
+  "包裹編號": "Parcel no.",
+  "等待烘焙": "Waiting to roast",
+  "已烘好": "Roasted",
+  "已到門市": "At the store",
+  "還沒付款": "Not paid yet",
+  "退款處理中": "Refund in progress"
 };

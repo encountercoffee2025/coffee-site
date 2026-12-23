@@ -693,7 +693,7 @@ await check('buyer cancel: refused once coffee is roasting, the order is packing
   row.data.items[0].roastStatus = 'preparing'; row.data.status = 'packing';
   assert.match((await (await buyerCancel(orderId, token)).json()).error, /備貨/);
   row.data.status = 'confirmed'; row.data.shipment = { id: '1', label: '7-ELEVEN 交貨便' };
-  assert.match((await (await buyerCancel(orderId, token)).json()).error, /寄件單/);
+  assert.match((await (await buyerCancel(orderId, token)).json()).error, /已經開始備貨/);
   delete row.data.shipment;
   assert.equal((await buyerView(orderId, token)).canCancel, true, 'confirmed with preparing coffee can still be cancelled');
   assert.equal(doActions(), '', 'ECPay is never called in any refused case');
@@ -893,7 +893,7 @@ await check('order status shows shipping code, store and arrival — but never t
   await logisticsNotify({ ...base, RtnCode: '2073', RtnMsg: '商品配達買家取貨門市', UpdateStatusDate: '2026/11/17 09:00:00' });
   o = (await (await get(`?id=${orderId}&t=${token}`)).json()).order;
   assert.equal(o.status, 'shipped');
-  assert.deepEqual({ ...o.shipment, updatedAt: undefined }, { label: '7-ELEVEN 交貨便', code: 'D88583026015', status: '商品配達買家取貨門市', updatedAt: undefined, arrived: true, pickedUp: false });
+  assert.deepEqual({ ...o.shipment, updatedAt: undefined }, { label: '7-ELEVEN 交貨便', code: 'D88583026015', status: '商品配達買家取貨門市', updatedAt: undefined, arrived: true, pickedUp: false, dropped: false, trouble: false });
   const json = JSON.stringify(o);
   assert.ok(!json.includes(customer.phone) && !json.includes(customer.email) && !json.includes(customer.name), 'no personal data in the public order');
   assert.equal((await get(`?id=${orderId}&t=${'0'.repeat(32)}`)).status, 404, 'wrong token sees nothing');
@@ -911,7 +911,7 @@ await check('shipped email: sent once when the admin marks shipped, admin-only, 
   assert.deepEqual((await (await notify()).json()).results, ['已寄出出貨通知信']);
   const mail = mails().at(-1);
   assert.equal(mails().length, before + 1);
-  assert.match(mail.subject, /出貨通知/); assert.ok(mail.html.includes('HCT123456')); assert.ok(mail.html.includes(`order=${orderId}&amp;t=${token}`));
+  assert.match(mail.subject, /包裹在路上了/); assert.ok(mail.html.includes('HCT123456')); assert.ok(mail.html.includes(`order=${orderId}&amp;t=${token}`));
   assert.equal(mail.to[0], customer.email);
   assert.ok(row.data.shippedMailAt); assert.ok(row.data.history.some(h => h.text === '已寄出出貨通知信'));
   assert.deepEqual((await (await notify()).json()).results, [], 'second call does not resend');
@@ -1076,9 +1076,9 @@ await check('paid email: event coffee is already roasted, so only paid coffee me
   const { customerEmail } = await import('../supabase/functions/_shared/notify.js');
   const order = items => ({ id: 'YY-1', total: 60, shipping: 60, delivery: '711', customer: { name: 'A', phone: '0912345678', address: 'B' }, items });
   const event = { name: '初遇', quantity: 1, price: 0, grams: 200, roast: 'light-medium+medium-dark' }, bean = { name: '耶加雪菲', quantity: 1, price: 380, grams: 200, roast: 'light-medium' };
-  assert.doesNotMatch(customerEmail(order([event]), 'https://x.test').html, /焙度烘焙/);
+  assert.doesNotMatch(customerEmail(order([event]), 'https://x.test').html, /選的焙度烘/);
   assert.match(customerEmail(order([event]), 'https://x.test').html, /約 3–7 個工作天出貨/);
-  assert.match(customerEmail(order([event, bean]), 'https://x.test').html, /依你選擇的焙度烘焙/);
+  assert.match(customerEmail(order([event, bean]), 'https://x.test').html, /照你選的焙度烘/);
 });
 
 console.log(`${results.length} server checks passed`);

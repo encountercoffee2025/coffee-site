@@ -1,6 +1,6 @@
 // 伺服器下單：使用與網站相同的 store.js 規則計算價格、運費、庫存與訂單內容，不相信瀏覽器送來的金額。
 import { loadStore } from './store.js';
-import { pickupNameProblem, pickupPhoneProblem, shipmentCode, ARRIVED_CODES, PICKED_UP_CODES } from './logistics.js';
+import { pickupNameProblem, pickupPhoneProblem, shipmentCode, shipmentTrouble, DROPPED_CODES, ARRIVED_CODES, PICKED_UP_CODES } from './logistics.js';
 
 // store.js 在瀏覽器使用 window 與 localStorage；伺服器給它一份專用的記憶體版本，不動到全域環境。
 const memory = new Map();
@@ -119,15 +119,18 @@ export const deliveryLabel = d => S.deliveryLabels[d] || d;
 // 給顧客查詢訂單狀態用：不含 Email、電話、地址等個資以外的內部資料
 // 顧客自行取消（並由綠界全額退款）的條件：已刷卡付款、還沒備貨（新訂單／已確認）、沒有建立寄件單、每支咖啡都還在「準備中」。
 // 回傳 null 代表可以取消，否則回傳不能取消的原因（會顯示給顧客）。
+// 已拿到超商寄出，但物流中心還沒收件：訂單狀態仍是備貨中
+// 用歷程一起判斷，之後又收到別的狀態也不會變回備貨中
+export const droppedOff = o => Boolean(o.shipment) && ['new', 'confirmed', 'packing'].includes(o.status) && (DROPPED_CODES.includes(String(o.shipment.code)) || (o.history || []).some(h => /^物流狀態：.*（(2068|3032)[，）]/.test(h.text || '')));
+
 export function buyerCancelBlock(o) {
-  if (o.payment !== 'paid') return '只有已付款的訂單可以線上取消';
-  if (['shipped', 'completed'].includes(o.status)) return '訂單已出貨，無法取消';
-  if (o.status === 'cancelled') return '訂單已取消';
-  if (o.status === 'packing') return '訂單已開始備貨，無法線上取消；如需協助請來信客服';
-  if (o.shipment) return '已建立寄件單，無法線上取消；如需協助請來信客服';
-  if (o.items.some(i => i.kind !== 'treat' && i.kind !== 'plan' && i.roastStatus && i.roastStatus !== 'preparing')) return '咖啡已開始烘焙，無法取消訂單';
-  if (o.items.some(i => i.kind === 'plan')) return '月費訂購的訂單無法線上取消，請來信客服';
-  if (!o.ecpay?.tradeNo || !o.ecpay?.merchantTradeNo || o.ecpay.simulated) return '這筆訂單無法線上退款，請來信客服';
+  if (o.payment !== 'paid') return '付款後的訂單，才能在這裡取消。';
+  if (['shipped', 'completed'].includes(o.status) || droppedOff(o)) return '包裹已經寄出，沒辦法取消。';
+  if (o.status === 'cancelled') return '這筆訂單已經取消了。';
+  if (o.items.some(i => i.kind !== 'treat' && i.kind !== 'plan' && i.roastStatus && i.roastStatus !== 'preparing')) return o.items.some(i => i.price > 0 && i.roastStatus && i.roastStatus !== 'preparing') ? '咖啡已經開始烘焙，沒辦法取消。需要幫忙，請來信告訴我們。' : '已經開始備貨，沒辦法在這裡取消。想取消，請來信告訴我們訂單編號。';
+  if (o.status === 'packing' || o.shipment) return '已經開始備貨，沒辦法在這裡取消。想取消，請來信告訴我們訂單編號。';
+  if (o.items.some(i => i.kind === 'plan')) return '月費訂購想取消，請來信告訴我們。';
+  if (!o.ecpay?.tradeNo || !o.ecpay?.merchantTradeNo || o.ecpay.simulated) return '這筆訂單沒辦法在這裡退款，請來信告訴我們。';
   return null;
 }
 
@@ -143,9 +146,9 @@ export function publicOrder(o) {
     frozenDelivery: o.frozenDelivery || '', frozenDeliveryLabel: o.frozenDelivery ? S.frozenDeliveryLabels[o.frozenDelivery] || '' : '',
     frozenStoreName: o.frozenStore?.name || (o.frozenDelivery && o.frozenDelivery === o.delivery && o.frozenDelivery !== 'home' ? o.store?.name || '' : ''),
     // 線上取消：可以取消時 canCancel 為 true；已付款但不能取消時附上原因
-    canCancel: !buyerCancelBlock(o), cancelNote: o.payment === 'paid' && !['cancelled', 'shipped', 'completed'].includes(o.status) ? (buyerCancelBlock(o) || '') : '',
+    canCancel: !buyerCancelBlock(o), cancelNote: o.payment === 'paid' && !['cancelled', 'shipped', 'completed'].includes(o.status) && !droppedOff(o) ? (buyerCancelBlock(o) || '') : '',
     // 出貨進度：只給持有查詢碼的人看，不含收件人個資
     tracking: o.tracking || '', storeName: o.store?.name || '',
-    shipment: o.shipment ? { label: o.shipment.label, code: shipmentCode(o.shipment), status: o.shipment.status || '', updatedAt: o.shipment.updatedAt || '', arrived: ARRIVED_CODES.includes(o.shipment.code), pickedUp: PICKED_UP_CODES.includes(o.shipment.code) } : null
+    shipment: o.shipment ? { label: o.shipment.label, code: shipmentCode(o.shipment), status: o.shipment.status || '', updatedAt: o.shipment.updatedAt || '', arrived: ARRIVED_CODES.includes(o.shipment.code), pickedUp: PICKED_UP_CODES.includes(o.shipment.code), dropped: droppedOff(o), trouble: shipmentTrouble(o.shipment) } : null
   };
 }

@@ -1,5 +1,5 @@
 // 付款完成通知：LINE 推播給店家、Email 確認信給顧客。尚未設定的服務會自動略過。
-import { lineSpec, deliveryLabel } from './core.js';
+import { lineSpec, deliveryLabel, droppedOff } from './core.js';
 
 const money = n => 'NT$ ' + Number(n).toLocaleString('en-US');
 const escapeHTML = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -20,24 +20,29 @@ export function ownerMessage(o, paymentLabel) {
 
 // 訂單進度頁（帶查詢碼，只有收到信的人看得到）
 export const orderLink = (site, id, token) => `${String(site).replace(/\/$/, '')}/checkout.html?order=${encodeURIComponent(id)}&t=${encodeURIComponent(token)}`;
-const button = (href, label) => `<p style="margin:24px 0"><a href="${escapeHTML(href)}" style="display:inline-block;background:#292d29;color:#fff;text-decoration:none;padding:12px 22px;border-radius:999px">${label}</a></p>`;
+const button = (href, label) => `<p style="margin:24px 0 8px"><a href="${escapeHTML(href)}" style="display:block;background:#292d29;color:#fff;text-decoration:none;text-align:center;padding:14px 22px;font-size:16px">${label}</a></p>`;
+
+// 通知信共用的版面：手機一行約 20 個字，一句一行；規格放在品名下面，金額不換行
+const MUTED = '#6b6458', LINE_COLOR = '#e6dfd2';
+const lines = list => `<p style="margin:0 0 20px;font-size:16px;line-height:1.9">${list.map(escapeHTML).join('<br>')}</p>`;
+const facts = rows => `<table role="presentation" style="width:100%;border-collapse:collapse;margin:20px 0;border-top:1px solid ${LINE_COLOR}">${rows.filter(r => r[1]).map(([k, v]) => `<tr><td style="padding:10px 12px 10px 0;border-bottom:1px solid ${LINE_COLOR};color:${MUTED};font-size:14px;white-space:nowrap;vertical-align:top">${k}</td><td style="padding:10px 0;border-bottom:1px solid ${LINE_COLOR};font-size:15px;text-align:right;word-break:break-word">${escapeHTML(v)}</td></tr>`).join('')}</table>`;
+const letter = (title, body, site) => `<div style="background:#f8f4ec;padding:24px 12px"><div style="font-family:'Noto Serif TC','PMingLiU',serif;color:#292d29;max-width:520px;margin:auto;padding:32px 22px;background:#fffdf9;line-height:1.8">
+<h1 style="margin:0 0 16px;font-size:22px;font-weight:400;line-height:1.6">${title}</h1>
+${body}
+<p style="margin:28px 0 0;padding-top:18px;border-top:1px solid ${LINE_COLOR};color:${MUTED};font-size:14px;line-height:1.9">有問題，請來信 <a href="mailto:encountercoffee2025@gmail.com" style="color:#8a5a2b">encountercoffee2025@gmail.com</a>。<br><a href="${escapeHTML(site)}" style="color:#8a5a2b">一遇 Encounter Coffee</a></p></div></div>`;
+const small = text => `<p style="margin:0 0 20px;color:${MUTED};font-size:14px">${text}</p>`;
 
 export function customerEmail(o, site, link) {
-  const rows = o.items.map(i => `<tr><td style="padding:8px 0;border-bottom:1px solid #eee">${escapeHTML(lineSpec(i))}</td><td style="padding:8px 0;border-bottom:1px solid #eee;text-align:right;white-space:nowrap">× ${i.quantity}</td><td style="padding:8px 0 8px 12px;border-bottom:1px solid #eee;text-align:right;white-space:nowrap">${money(i.price * i.quantity)}</td></tr>`).join('');
-  const html = `<div style="font-family:'Noto Sans TC',Arial,sans-serif;color:#292d29;max-width:560px;margin:auto;line-height:1.7">
-<h1 style="font-size:22px;font-weight:600">謝謝你的訂購，${escapeHTML(o.customer.name)}。</h1>
-<p>我們已收到你的付款。${o.items.some(i => i.kind !== 'treat' && i.price > 0) ? '咖啡會依你選擇的焙度烘焙，' : ''}約 3–7 個工作天出貨。${o.frozenShipping !== undefined ? '冷凍甜點會另外以冷凍包裹寄出。' : ''}</p>
-<p style="color:#6b6458">訂單編號 <strong>${escapeHTML(o.id)}</strong></p>
-<table style="width:100%;border-collapse:collapse;font-size:14px">${rows}
-${o.shipping - (o.frozenShipping || 0) || !o.frozenShipping ? `<tr><td style="padding:8px 0">運費（${escapeHTML(deliveryLabel(o.delivery))}）</td><td></td><td style="text-align:right">${money(o.shipping - (o.frozenShipping || 0))}</td></tr>` : ''}
-${o.frozenShipping ? `<tr><td style="padding:8px 0">冷凍運費</td><td></td><td style="text-align:right">${money(o.frozenShipping)}</td></tr>` : ''}
-${o.discount ? `<tr><td style="padding:8px 0">折價券 ${escapeHTML(o.coupon?.code || '')}</td><td></td><td style="text-align:right">−${money(o.discount)}</td></tr>` : ''}
-<tr><td style="padding:8px 0;font-weight:600">合計</td><td></td><td style="text-align:right;font-weight:600">${money(o.total)}</td></tr></table>
-<p>收件資訊：${escapeHTML(o.customer.name)}・${escapeHTML(o.customer.phone)}<br>${escapeHTML(deliveryLabel(o.delivery))}：${escapeHTML(o.customer.address)}</p>
-${o.customerNote ? `<p>備註：${escapeHTML(o.customerNote)}</p>` : ''}
-${link ? button(link, '查看訂單進度') + '<p style="color:#6b6458;font-size:13px">出貨時會再寄信通知你；隨時可以點上面的按鈕查看進度。</p>' : ''}
-<p><a href="${escapeHTML(site)}" style="color:#8a5a2b">一遇 Encounter Coffee</a></p></div>`;
-  return { subject: `一遇 Encounter Coffee 訂單確認 ${o.id}`, html };
+  const toRoast = o.items.some(i => i.kind !== 'treat' && i.price > 0);
+  const cell = (left, right, strong) => `<tr><td style="padding:10px 12px 10px 0;border-bottom:1px solid ${LINE_COLOR};font-size:${strong ? 16 : 15}px;vertical-align:top">${left}</td><td style="padding:10px 0;border-bottom:1px solid ${LINE_COLOR};font-size:${strong ? 20 : 15}px;text-align:right;white-space:nowrap;vertical-align:top">${right}</td></tr>`;
+  const item = i => { const [name, ...rest] = lineSpec(i).split('｜'), spec = rest.join('｜').split(' · ').filter(Boolean); return cell(`${escapeHTML(name)} × ${i.quantity}${spec.map(s => `<br><span style="color:${MUTED};font-size:14px">${escapeHTML(s)}</span>`).join('')}`, money(i.price * i.quantity)) };
+  const roomFee = o.shipping - (o.frozenShipping || 0);
+  const table = `<table role="presentation" style="width:100%;border-collapse:collapse;margin:20px 0;border-top:1px solid ${LINE_COLOR}">${o.items.map(item).join('')}${roomFee || !o.frozenShipping ? cell(`運費（${escapeHTML(deliveryLabel(o.delivery))}）`, money(roomFee)) : ''}${o.frozenShipping ? cell('冷凍運費', money(o.frozenShipping)) : ''}${o.discount ? cell(`折價券 ${escapeHTML(o.coupon?.code || '')}`, '−' + money(o.discount)) : ''}${cell('總額', money(o.total), true)}</table>`;
+  const body = lines(['付款也完成了，謝謝你。', ...(toRoast ? ['需要現烘的咖啡，會照你選的焙度烘。'] : []), '約 3–7 個工作天出貨。', ...(o.frozenShipping !== undefined ? ['冷凍點心會另外裝一箱，用冷凍寄出。'] : [])])
+    + (link ? button(link, '查看訂單進度') + small('出貨後，會再寄信通知你。') : '')
+    + `<p style="margin:28px 0 0;color:${MUTED};font-size:14px">訂單編號：${escapeHTML(o.id)}</p>` + table
+    + facts([['收件人', o.customer.name], ['手機', o.customer.phone ? '末三碼 ' + String(o.customer.phone).slice(-3) : ''], [o.store ? '取貨門市' : '配送地址', o.customer.address], ['冷凍取貨門市', o.frozenStore ? `${o.frozenStore.name}（店號 ${o.frozenStore.id}）${o.frozenStore.address}` : ''], ['冷凍配送地址', o.frozenAddress], ['備註', o.customerNote]]);
+  return { subject: `一遇 訂單確認｜${o.id}`, html: letter(`${escapeHTML(o.customer.name)}，收到你的訂單了。`, body, site) };
 }
 
 export async function notifyOwner(text, env) {
@@ -82,14 +87,12 @@ export async function notifyPaid(o, paymentLabel, env, token) {
 export function shippedEmail(o, site, link) {
   const s = o.shipment, pickup = Boolean(s || o.store);
   const code = s ? s.paymentNo + (s.validationNo || '') : o.tracking;
-  const html = `<div style="font-family:'Noto Sans TC',Arial,sans-serif;color:#292d29;max-width:560px;margin:auto;line-height:1.7">
-<h1 style="font-size:22px;font-weight:600">${escapeHTML(o.customer.name)}，你的咖啡出發了。</h1>
-<p>訂單 <strong>${escapeHTML(o.id)}</strong> 已經寄出（${escapeHTML(deliveryLabel(o.delivery))}）。</p>
-${code ? `<p>${s ? '寄件代碼' : '物流單號'}：<strong>${escapeHTML(code)}</strong></p>` : ''}
-${pickup ? `<p>取貨門市：${escapeHTML(o.customer.address)}<br>包裹送達門市後，請攜帶與收件人姓名相同的證件取貨。</p>` : ''}
-${link ? button(link, '查看配送進度') : ''}
-<p><a href="${escapeHTML(site)}" style="color:#8a5a2b">一遇 Encounter Coffee</a></p></div>`;
-  return { subject: `一遇 Encounter Coffee 出貨通知 ${o.id}`, html };
+  const twoBoxes = o.frozenShipping !== undefined && o.items.some(i => !i.frozen);
+  const body = lines(pickup ? ['寄出後約 2–3 天到取貨門市。', '想知道到了沒，按下面的按鈕看。', '到店後 7 天內，請帶證件領取。', '證件姓名要和收件人相同。'] : ['約 1–2 天送達。', '這幾天請留意收件。'])
+    + (twoBoxes ? lines(['冷凍點心是另外一箱，兩箱不一定同一天到。']) : '')
+    + facts([['取貨門市', pickup ? o.customer.address : ''], [s ? '包裹編號' : '物流單號', code], ['訂單編號', o.id]])
+    + (link ? button(link, '查看包裹進度') : '');
+  return { subject: `一遇｜包裹在路上了 ${o.id}`, html: letter(`${escapeHTML(o.customer.name)}，包裹在路上了。`, body, site) };
 }
 
 export async function notifyShipped(o, env, token) {
@@ -109,18 +112,15 @@ export async function notifyShipped(o, env, token) {
 export function orderProgressLabel(o) {
   if (o.payment === 'refunded') return '已退款';
   if (o.status === 'cancelled') return o.payment === 'refund_pending' ? '已取消・退款處理中' : '已取消';
-  if (o.payment === 'unpaid') return '尚未付款';
-  return { new: '已付款', confirmed: '備貨中', packing: '備貨中', shipped: '已出貨', completed: '已完成' }[o.status] || '處理中';
+  if (o.payment === 'unpaid') return '還沒付款';
+  if (droppedOff(o)) return '已出貨';
+  return { new: '已付款', confirmed: '已付款', packing: '備貨中', shipped: '已出貨', completed: '已完成' }[o.status] || '處理中';
 }
 export function orderListEmail(rows, site) {
   const date = iso => new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso));
-  const items = rows.map(r => `<tr><td style="padding:12px 0;border-bottom:1px solid #eee"><strong>${escapeHTML(r.data.id)}</strong><br><span style="color:#6b6458;font-size:13px">${escapeHTML(date(r.data.createdAt || r.created_at))}・${money(r.data.total)}・${escapeHTML(orderProgressLabel(r.data))}</span></td><td style="padding:12px 0;border-bottom:1px solid #eee;text-align:right"><a href="${escapeHTML(orderLink(site, r.data.id, r.token))}" style="color:#8a5a2b">查看進度 →</a></td></tr>`).join('');
-  const html = `<div style="font-family:'Noto Sans TC',Arial,sans-serif;color:#292d29;max-width:560px;margin:auto;line-height:1.7">
-<h1 style="font-size:22px;font-weight:600">你在一遇的訂單</h1>
-<p>這是你在「查詢訂單」頁要求寄送的訂單連結。如果不是你本人操作，可以忽略這封信。</p>
-<table style="width:100%;border-collapse:collapse;font-size:14px">${items}</table>
-<p><a href="${escapeHTML(site)}" style="color:#8a5a2b">一遇 Encounter Coffee</a></p></div>`;
-  return { subject: '一遇 Encounter Coffee 訂單查詢', html };
+  const items = rows.map(r => `<tr><td style="padding:14px 12px 14px 0;border-bottom:1px solid ${LINE_COLOR};font-size:15px">${escapeHTML(r.data.id)}<br><span style="color:${MUTED};font-size:14px">${escapeHTML(date(r.data.createdAt || r.created_at))}・${money(r.data.total)}<br>${escapeHTML(orderProgressLabel(r.data))}</span></td><td style="padding:14px 0;border-bottom:1px solid ${LINE_COLOR};text-align:right;white-space:nowrap;font-size:15px"><a href="${escapeHTML(orderLink(site, r.data.id, r.token))}" style="color:#8a5a2b">查看進度</a></td></tr>`).join('');
+  const body = lines(['這是你要查的訂單。', '點「查看進度」，就會打開那一筆。']) + `<table role="presentation" style="width:100%;border-collapse:collapse;margin:20px 0;border-top:1px solid ${LINE_COLOR}">${items}</table>` + small('如果不是你查的，可以不用理這封信。<br>連結請不要轉寄，打開就看得到訂單。');
+  return { subject: '一遇 訂單查詢｜你的訂單連結', html: letter('你在一遇的訂單', body, site) };
 }
 export async function notifyOrderList(email, rows, env) {
   if (!env.RESEND_API_KEY) return false;

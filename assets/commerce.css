@@ -319,3 +319,25 @@ html[data-no-treats] a[href*="treats.html"],html[data-no-treats] #home-treats{di
 .overlay-preview.catalog-photo{width:240px;max-width:100%;aspect-ratio:4/5}
 .overlay-preview .catalog-overlay h3{font-size:17px}
 @media (max-width:760px){.overlay-setting{grid-template-columns:1fr}.overlay-preview.catalog-photo{width:100%;max-width:300px}}
+/* 訂單進度頁（2026-12-23）：手機先看標題和說明，再看門市與代碼；金額不換行，品項規格各自一行 */
+.order-status{padding:56px 22px 60px}
+.order-status>h1{margin:14px 0 0;line-height:1.45}
+.order-status>.order-note{margin:14px auto 0;max-width:30em;font-size:15px;line-height:1.9}
+.order-status .order-progress{margin-top:30px}
+.order-status .order-tracking{display:grid;gap:10px;margin:26px auto 0;padding:16px 18px;max-width:520px;border:1px solid rgb(var(--line));text-align:left;font-size:14px;line-height:1.6}
+.order-tracking>div{display:flex;justify-content:space-between;gap:16px}
+.order-tracking dt{flex:none;color:rgb(var(--muted))}
+.order-tracking dd{margin:0;text-align:right;color:rgb(var(--ink));overflow-wrap:anywhere}
+.order-status-items{margin-top:26px;font-size:14px}
+.order-status-items li{align-items:baseline}
+.order-status-items li>strong{flex:none;white-space:nowrap;font-weight:inherit}
+.order-line>div{display:grid;gap:3px;min-width:0}
+.order-line .line-name{font-size:16px;line-height:1.6}
+.order-line small{font-size:13px;line-height:1.7;color:rgb(var(--muted))}
+.order-line .line-meta{display:flex;align-items:center;flex-wrap:wrap;gap:2px 8px}
+.order-line .roast-badge{margin-left:0}
+.order-status .order-cancel{max-width:26em}
+.order-status .order-cancel small{font-size:13px;line-height:1.9}
+.order-note span{display:block}
+.order-status-items li:has(+.summary-total){border-bottom:0}
+.order-status-items li>span>span{display:inline-block}
