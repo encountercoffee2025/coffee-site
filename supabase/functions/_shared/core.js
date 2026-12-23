@@ -71,6 +71,12 @@ export function sameBuyer(a, b) {
   return !!(phone(a) && phone(a) === phone(b)) || !!(mail(a) && mail(a) === mail(b));
 }
 
+// 訂單來源（例如 threads/chuyu）：只收文字、數字、底線、連字號和一個斜線，最長 61 字；其他內容一律不存
+export function cleanSource(value) {
+  const v = typeof value === 'string' ? value.trim().toLowerCase() : '';
+  return /^[\p{L}\p{N}_-]{1,30}(\/[\p{L}\p{N}_-]{1,30})?$/u.test(v) ? v : '';
+}
+
 export function placeOrder(catalog, input, id) {
   loadCart(catalog, input);
   const c = input.customer || {};
@@ -91,6 +97,8 @@ export function placeOrder(catalog, input, id) {
     { delivery, frozenDelivery, note: String(input.note || ''), coupon: couponInput(input.coupon), id, notes: '', historyText: '建立訂單並保留庫存，等待付款' }
   );
   if (store) order.store = store;
+  const source = cleanSource(input.source);
+  if (source) order.source = source;
   if (frozenStore && frozenStore !== store) order.frozenStore = frozenStore;
   if (frozenAddress) order.frozenAddress = frozenAddress;
   return { order, catalog: S.cloudCatalog() };
@@ -127,8 +135,8 @@ export function buyerCancelBlock(o) {
   if (o.payment !== 'paid') return '付款後的訂單，才能在這裡取消。';
   if (['shipped', 'completed'].includes(o.status) || droppedOff(o)) return '包裹已經寄出，沒辦法取消。';
   if (o.status === 'cancelled') return '這筆訂單已經取消了。';
-  if (o.items.some(i => i.kind !== 'treat' && i.kind !== 'plan' && i.roastStatus && i.roastStatus !== 'preparing')) return o.items.some(i => i.price > 0 && i.roastStatus && i.roastStatus !== 'preparing') ? '咖啡已經開始烘焙，沒辦法取消。需要幫忙，請來信告訴我們。' : '已經開始備貨，沒辦法在這裡取消。想取消，請來信告訴我們訂單編號。';
-  if (o.status === 'packing' || o.shipment) return '已經開始備貨，沒辦法在這裡取消。想取消，請來信告訴我們訂單編號。';
+  if (o.status === 'packing' || o.shipment) return '已經開始備貨。想取消請來信，還沒寄出都會全額退款。';
+  if (o.items.some(i => i.kind !== 'treat' && i.kind !== 'plan' && i.roastStatus && i.roastStatus !== 'preparing')) return o.items.some(i => i.price > 0 && i.roastStatus && i.roastStatus !== 'preparing') ? '咖啡已經開始烘焙。想取消請來信，還沒寄出都會全額退款。' : '已經開始備貨。想取消請來信，還沒寄出都會全額退款。';
   if (o.items.some(i => i.kind === 'plan')) return '月費訂購想取消，請來信告訴我們。';
   if (!o.ecpay?.tradeNo || !o.ecpay?.merchantTradeNo || o.ecpay.simulated) return '這筆訂單沒辦法在這裡退款，請來信告訴我們。';
   return null;

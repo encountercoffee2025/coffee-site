@@ -34,10 +34,10 @@ window.COFFEE_CONTENT_MAP = [
     ] }
   ] },
   { id: 'store', name: '商店頁面', sources: [], edit: [['shop.html', '咖啡選購'], ['treats.html', '點心'], ['subscribe.html', '月費訂購']], note: '各商店頁最上方的標題與介紹。商品本身請到「商品管理」「點心管理」修改。', groups: [
-    { title: '下單後才烘焙（首頁與咖啡選購共用）', items: [['fresh.title', '標題', '下單後，才開始烘焙。'], ['fresh.copy', '說明', '我們不賣庫存豆。你買的每一包咖啡，都是收到訂單後才新鮮烘焙。'], ['fresh.s1', '步驟 1', '收到訂單'], ['fresh.s2', '步驟 2', '新鮮烘焙'], ['fresh.s3', '步驟 3', '3–7 個工作天出貨']] },
+    { title: '下單後才烘焙（首頁與咖啡選購共用）', items: [['fresh.title', '標題', '下單後，才開始烘焙。'], ['fresh.copy', '說明', '我們不賣庫存豆。你買的每一包咖啡，都是收到訂單後才新鮮烘焙。活動送的豆子除外，是先烘好的。'], ['fresh.s1', '步驟 1', '收到訂單'], ['fresh.s2', '步驟 2', '新鮮烘焙'], ['fresh.s3', '步驟 3', '3–7 個工作天出貨']] },
     { title: '下單後才烘焙（每個商品頁的價格下方）', items: [['fresh.line', '粗體字', '下單後才新鮮烘焙'], ['fresh.linenote', '說明', '不賣庫存豆，收到你的訂單後才為你現烘。']] },
     { title: '咖啡選購', items: [['shop.kicker', '英文小標', 'ROASTED COFFEE COLLECTION'], ['shop.title', '標題', '選一款，喜歡的風味。']] },
-    { title: '點心', items: [['treats.kicker', '英文小標', 'HANDMADE TREATS'], ['treats.title', '標題', '配一口，剛剛好的甜。'], ['treats.intro', '介紹', '手作小點，與咖啡最好的相遇。\n點心為新鮮製作，下單後約 3–5 個工作天出貨，請盡早享用。'], ['treats.note', '點心列表下方說明', '點心圖片為示意插圖。點心屬易腐食品，不適用七天猶豫期；收到時若有破損請 3 日內聯繫我們。']] },
+    { title: '點心', items: [['treats.kicker', '英文小標', 'HANDMADE TREATS'], ['treats.title', '標題', '配一口，剛剛好的甜。'], ['treats.intro', '介紹', '手作小點，與咖啡最好的相遇。\n點心為新鮮製作，下單後約 3–7 個工作天出貨，請盡早享用。'], ['treats.note', '點心列表下方說明', '圖片為示意。點心容易變質，不適用七天鑑賞期。寄錯、破損、變質或有其他瑕疵，請來信。']] },
     { title: '月費訂購', items: [['subscribe.kicker', '英文小標', 'COFFEE SUBSCRIPTION'], ['subscribe.title', '標題', '讓好咖啡，按時來找你。'], ['subscribe.intro', '介紹', '每月固定寄出當季精選，可隨時取消。所有方案皆免運。']] },
     { title: '月費訂購・常見問題', items: [
       ['subscribe.faq.title', '標題', '常見問題'],
@@ -50,7 +50,7 @@ window.COFFEE_CONTENT_MAP = [
   { id: 'checkout', name: '購物車', sources: [], edit: [['checkout.html', '購物車']], note: '購物車是空的時候，編輯頁面會同時顯示「空購物車」和結帳表單，兩邊都能直接修改。運費、免運門檻請到「商店與資料設定」修改。', groups: [
     { title: '開頭', items: [['checkout.kicker', '英文小標', 'YOUR COFFEE BAG'], ['checkout.title', '標題', '把喜歡的風味，帶回日常。'], ['checkout.intro', '介紹', '確認品項與配送方式，填好收件資料後前往綠界付款。']] },
     { title: '購物車是空的時候', items: [['checkout.empty.kicker', '英文小標', 'YOUR COFFEE BAG'], ['checkout.empty.title', '標題', '購物車還沒有咖啡。'], ['checkout.empty.copy', '說明', '選一款喜歡的豆，加入購物車。'], ['checkout.empty.shop', '按鈕文字', '探索全部咖啡'], ['checkout.empty.treats', '連結文字', '看看點心']] },
-    { title: '商品列表', items: [['checkout.treatNote', '有點心時的出貨說明', '點心為新鮮製作，下單後約 3–5 個工作天出貨，請盡早享用。']] },
+    { title: '商品列表', items: [['checkout.treatNote', '有點心時的出貨說明', '點心為新鮮製作，下單後約 3–7 個工作天出貨，請盡早享用。']] },
     { title: '訂購資料表單', items: [
       ['checkout.form.title', '表單標題', '訂購資料'], ['checkout.form.name', '欄位：姓名', '姓名'], ['checkout.form.email', '欄位：電子信箱', '電子信箱'], ['checkout.form.phone', '欄位：手機', '手機'],
       ['checkout.form.delivery', '配送方式標題', '配送方式'], ['checkout.form.pay', '付款方式標題', '付款方式'],

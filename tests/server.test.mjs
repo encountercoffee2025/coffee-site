@@ -119,6 +119,7 @@ await check('create order: server prices, shipping and stock; signed ECPay form'
   assert.deepEqual(row.trade_nos, [body.orderId]);
   assert.equal(row.data.payment, 'unpaid');
   assert.equal(row.data.customerNote, '請下午寄出');
+  assert.equal('source' in row.data, false);
   assert.equal(row.data.items[0].roast, 'medium');
 });
 

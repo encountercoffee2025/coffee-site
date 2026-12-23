@@ -24,6 +24,27 @@
     try { window.top.location = window.self.location.href } catch (_) {}
     return;
   }
+  // 訂單來源：只記「從哪個平台來」，不記個人資料。連結帶 ?from=threads&act=chuyu（或 utm_source、utm_campaign）時照連結；沒帶就看上一頁是不是常見平台。
+  // 存在客人自己的瀏覽器，30 天後失效，結帳時跟訂單一起送出。金流、超商地圖等其他網站不算來源。
+  const SOURCE_KEY = 'encounter-source', SOURCE_DAYS = 30;
+  const sourceHosts = [[/(^|\.)threads\.(net|com)$/, 'threads'], [/(^|\.)instagram\.com$/, 'instagram'], [/(^|\.)(facebook\.com|fb\.com|fb\.me)$/, 'facebook'], [/(^|\.)(line\.me|lin\.ee)$/, 'line'], [/(^|\.)google\.[a-z.]+$/, 'google'], [/(^|\.)bing\.com$/, 'bing'], [/(^|\.)yahoo\.com$/, 'yahoo']];
+  const sourceWord = v => String(v || '').trim().toLowerCase().replace(/[^\p{L}\p{N}_-]/gu, '').slice(0, 30);
+  function rememberSource() {
+    const q = new URLSearchParams(location.search);
+    let from = sourceWord(q.get('from') || q.get('utm_source'));
+    const act = from ? sourceWord(q.get('act') || q.get('utm_campaign')) : '';
+    if (!from) { try { const host = new URL(document.referrer).hostname; from = sourceHosts.find(([re]) => re.test(host))?.[1] || '' } catch (_) {} }
+    if (from) try { localStorage.setItem(SOURCE_KEY, JSON.stringify({ v: act ? from + '/' + act : from, at: Date.now() })) } catch (_) {}
+  }
+  function orderSource() {
+    try {
+      const x = JSON.parse(localStorage.getItem(SOURCE_KEY));
+      if (x && Date.now() - x.at < SOURCE_DAYS * 864e5) return String(x.v);
+      localStorage.removeItem(SOURCE_KEY);
+    } catch (_) {}
+    return '';
+  }
+  if (!admin) rememberSource();
   const t = s => window.CoffeeI18n?.translate(s) ?? s;
   const remember = () => { try { localStorage.setItem(MARK, new Date().toISOString()) } catch (_) {} };
   const seen = () => { try { return !!localStorage.getItem(MARK) } catch (_) { return false } };
@@ -161,7 +182,7 @@
   }
   const shared = {
     url: CLOUD_URL, key: CLOUD_KEY, translate, contentCache: CONTENT_CACHE, pause: () => { paused = true }, okImage, readText, writeText, cleanStyle, applyStyle, uploadImage, getContent: () => content, setContent: c => { content = c },
-    checkout: input => callCheckout('POST', { action: 'create', ...input }),
+    checkout: input => { const source = orderSource(); return callCheckout('POST', { action: 'create', ...input, ...(source ? { source } : {}) }) },
     repay: (id, token) => callCheckout('POST', { action: 'pay', id, token }),
     cancelOrder: (id, token) => callCheckout('POST', { action: 'cancel-order', id, token }),
     orderStatus: (id, token) => callCheckout('GET', null, `?id=${encodeURIComponent(id)}&t=${encodeURIComponent(token)}`),
