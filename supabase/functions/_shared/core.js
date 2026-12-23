@@ -135,8 +135,8 @@ export function buyerCancelBlock(o) {
   if (o.payment !== 'paid') return '付款後的訂單，才能在這裡取消。';
   if (['shipped', 'completed'].includes(o.status) || droppedOff(o)) return '包裹已經寄出，沒辦法取消。';
   if (o.status === 'cancelled') return '這筆訂單已經取消了。';
-  if (o.status === 'packing' || o.shipment) return '已經開始備貨。想取消請來信，還沒寄出都會全額退款。';
-  if (o.items.some(i => i.kind !== 'treat' && i.kind !== 'plan' && i.roastStatus && i.roastStatus !== 'preparing')) return o.items.some(i => i.price > 0 && i.roastStatus && i.roastStatus !== 'preparing') ? '咖啡已經開始烘焙。想取消請來信，還沒寄出都會全額退款。' : '已經開始備貨。想取消請來信，還沒寄出都會全額退款。';
+  if (o.items.some(i => i.kind !== 'treat' && i.kind !== 'plan' && i.roastStatus && i.roastStatus !== 'preparing')) return o.items.some(i => i.price > 0 && i.roastStatus && i.roastStatus !== 'preparing') ? '咖啡已經開始烘焙，沒辦法取消。需要幫忙，請來信告訴我們。' : '已經開始備貨，沒辦法在這裡取消。想取消，請來信告訴我們訂單編號。';
+  if (o.status === 'packing' || o.shipment) return '已經開始備貨，沒辦法在這裡取消。想取消，請來信告訴我們訂單編號。';
   if (o.items.some(i => i.kind === 'plan')) return '月費訂購想取消，請來信告訴我們。';
   if (!o.ecpay?.tradeNo || !o.ecpay?.merchantTradeNo || o.ecpay.simulated) return '這筆訂單沒辦法在這裡退款，請來信告訴我們。';
   return null;
