@@ -301,6 +301,7 @@ fieldset.content-item{border:1px solid #d9ddd4;padding:14px 16px;margin:0 0 14px
 .event-note{margin:6px 0 20px}
 .sub-soon{margin:0 0 28px;font-size:13px}
 .sub-soon strong{color:rgb(var(--ink))}
+html:not([data-subs-open]) header a[href*="subscribe.html"],html:not([data-subs-open]) nav a[href*="subscribe.html"],html:not([data-subs-open]) .site-footer a[href*="subscribe.html"],html:not([data-subs-open]) .subs-only{display:none!important}
 html[data-no-treats] a[href*="treats.html"],html[data-no-treats] #home-treats{display:none!important}
 .roast-queue .panel-heading small{color:rgb(var(--muted));font-size:12px}
 .roast-queue-note{display:block;font-size:11px;color:rgb(var(--muted))}
