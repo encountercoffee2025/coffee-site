@@ -3,6 +3,10 @@ export function loadStore(window, localStorage, CustomEvent) {
 (() => {
  'use strict';
  const KEY='pure-select-store-v1';
+ // 後台的資料含折價券、庫存紀錄與訂單，只放在自己的分頁（sessionStorage）；前台放 localStorage。
+ // 兩邊不可共用：前台讀到的公開資料沒有折價券，共用時會蓋掉後台那份，再被後台自動存回雲端。
+ const isAdmin=typeof document!=='undefined'&&document.body?.dataset?.page==='admin';
+ const box=()=>isAdmin?sessionStorage:localStorage;
  const copy=x=>JSON.parse(JSON.stringify(x));
  const error=message=>{throw new Error(message)};
  const number=(x,name,min=0,max=1000000)=>{const n=x;if(typeof n!=='number'||!Number.isFinite(n)||n<min||n>max)error(`${name}超出允許範圍`);return n};
@@ -154,8 +158,8 @@ export function loadStore(window, localStorage, CustomEvent) {
   saved.treats=saved.treats||copy(seed.treats);saved.subscriptions=saved.subscriptions||[];if(saved.settings&&saved.settings.giftWrapFee===undefined)saved.settings.giftWrapFee=seed.settings.giftWrapFee;saved.version=2;
  }
  let memory=copy(window.COFFEE_SEED);memory?.products?.forEach(shareStock);
- function state(){let raw;try{raw=localStorage.getItem(KEY)}catch(_){return copy(memory)}if(!raw)return copy(memory);try{const saved=migrate(JSON.parse(raw));if(saved.settings?.shopName==='四選淨豆')saved.settings.shopName=window.COFFEE_SEED.settings.shopName;return copy(validate(saved))}catch(_){error('已保存的資料格式不相容，請先匯出或從設定還原預設資料')}}
- function commit(s){validate(s);s.updatedAt=new Date().toISOString();try{localStorage.setItem(KEY,JSON.stringify(s))}catch(_){error('資料無法保存：請檢查瀏覽器儲存權限或空間。此次修改未套用。')}memory=copy(s);window.dispatchEvent(new CustomEvent('coffee:change'));return copy(s)}
+ function state(){let raw;try{raw=box().getItem(KEY)}catch(_){return copy(memory)}if(!raw)return copy(memory);try{const saved=migrate(JSON.parse(raw));if(saved.settings?.shopName==='四選淨豆')saved.settings.shopName=window.COFFEE_SEED.settings.shopName;return copy(validate(saved))}catch(_){error('已保存的資料格式不相容，請先匯出或從設定還原預設資料')}}
+ function commit(s){validate(s);s.updatedAt=new Date().toISOString();try{box().setItem(KEY,JSON.stringify(s))}catch(_){error('資料無法保存：請檢查瀏覽器儲存權限或空間。此次修改未套用。')}memory=copy(s);window.dispatchEvent(new CustomEvent('coffee:change'));return copy(s)}
  const mutate=fn=>{const s=state();const result=fn(s);commit(s);return copy(result??s)};
  const getProduct=(s,id)=>s.products.find(p=>p.id===id)||error('找不到商品');
  const getVariant=(p,sku)=>p.variants.find(v=>v.sku===sku)||error('找不到規格');
@@ -208,7 +212,7 @@ export function loadStore(window, localStorage, CustomEvent) {
  function splitCatalog(c){return{pub:{...c,ledger:[],batches:c.batches.map(b=>({id:b.id,productId:b.productId,roastDate:b.roastDate,status:b.status,stockApplied:b.stockApplied,durationSeconds:600,packs:{'200':0},notes:''})),coupons:[],couponProjects:[],privateSplit:true},priv:{ledger:c.ledger,batches:c.batches,coupons:c.coupons||[],couponProjects:c.couponProjects||[]}}}
  function mergeCatalog(pub,priv){if(!pub?.privateSplit)return pub;const{privateSplit,...rest}=pub;return priv&&Array.isArray(priv.ledger)&&Array.isArray(priv.batches)?{...rest,ledger:priv.ledger,batches:priv.batches,coupons:Array.isArray(priv.coupons)?priv.coupons:[],couponProjects:Array.isArray(priv.couponProjects)?priv.couponProjects:[]}:rest}
  function applyCloud(c){if(c&&c.coupons===undefined)c={...c,coupons:[]};if(c&&c.couponProjects===undefined)c={...c,couponProjects:[]};if(c?.version!==3||cloudKeys.some(k=>c[k]===undefined))error('雲端資料格式不相容');const s=state();if(cloudKeys.every(k=>canon(s[k])===canon(c[k])))return false;cloudKeys.forEach(k=>s[k]=copy(c[k]));const hasTreat=id=>s.treats.some(t=>t.id===id),hasProduct=id=>s.products.some(p=>p.id===id);s.cart=s.cart.filter(i=>i.kind==='treat'?hasTreat(i.treatId):s.products.some(p=>p.id===i.productId&&p.variants.some(v=>v.sku===i.sku)&&!(i.roast&&Array.isArray(p.roasts)&&!p.roasts.includes(i.roast))&&!(i.grind&&Array.isArray(p.grinds)&&!p.grinds.includes(i.grind))));s.orders=s.orders.filter(o=>o.items.every(i=>i.kind==='treat'?hasTreat(i.treatId):hasProduct(i.productId)));commit(s);return true}
- window.addEventListener('storage',event=>{if(event.key===KEY)window.dispatchEvent(new CustomEvent('coffee:change'))});
+ window.addEventListener('storage',event=>{if(!isAdmin&&event.key===KEY)window.dispatchEvent(new CustomEvent('coffee:change'))});
  window.CoffeeStore={state,randomCode,generateCoupons,couponKinds,couponKindLabels,saveCouponProject,deleteCouponProject,setProjectCoupons,couponTypes,couponTypeLabels,couponSummary,quoteCoupon,saveCoupon,deleteCoupon,frozenDeliveries,frozenDeliveryLabels,roastSteps,roastStepLabels,deleteTreat,localize,cloudCatalog,splitCatalog,mergeCatalog,applyCloud,applyOrders,applySubscriptions,clearCart,cleanDemoText,cartDetails,addCart,addTreat,setCart,createOrder,updateOrder,deleteOrder,deleteOrders,saveProduct,deleteProduct,adjustStock,saveTreat,adjustTreatStock,addBatch,updateBatch,createSubscription,updateSubscription,saveSettings,exportData,importData,reset,today,validate,imageURL,statuses,payments,subStatuses,deliveries,deliveryLabels,formats,grinds,grindLabels,roasts,combos,isCombo,pinnedFirst,setPinned,fitDefault,fitStyle,salesByProduct,phoneKey,validPhone,phoneError,roastLabels,defaultRoast,roastPrefs,plans,formatOf,variantLabel,lineKey,isFrozen,tempOf};
 })();
 
