@@ -297,7 +297,7 @@ fieldset.content-item{border:1px solid #d9ddd4;padding:14px 16px;margin:0 0 14px
 
 /* 文案審查（2026-12）：欄位提示、商品介紹、活動商品說明、月費即將開放、沒有點心時隱藏入口、待烘清單 */
 .field-hint{display:block;margin-top:6px;font-size:12px;line-height:1.6;color:rgb(var(--muted));font-weight:400}
-.detail-lede{margin:14px 0 4px;max-width:34em;color:rgb(var(--muted));font-size:14px;line-height:1.9}
+.detail-lede{white-space:pre-line;margin:14px 0 4px;max-width:34em;color:rgb(var(--muted));font-size:14px;line-height:1.9}
 .event-note{margin:6px 0 20px}
 .sub-soon{margin:0 0 28px;font-size:13px}
 .sub-soon strong{color:rgb(var(--ink))}
