@@ -38,11 +38,11 @@ export function customerEmail(o, site, link) {
   const item = i => { const [name, ...rest] = lineSpec(i).split('｜'), spec = rest.join('｜').split(' · ').filter(Boolean); return cell(`${escapeHTML(name)} × ${i.quantity}${spec.map(s => `<br><span style="color:${MUTED};font-size:14px">${escapeHTML(s)}</span>`).join('')}`, money(i.price * i.quantity)) };
   const roomFee = o.shipping - (o.frozenShipping || 0);
   const table = `<table role="presentation" style="width:100%;border-collapse:collapse;margin:20px 0;border-top:1px solid ${LINE_COLOR}">${o.items.map(item).join('')}${roomFee || !o.frozenShipping ? cell(`運費（${escapeHTML(deliveryLabel(o.delivery))}）`, money(roomFee)) : ''}${o.frozenShipping ? cell('冷凍運費', money(o.frozenShipping)) : ''}${o.discount ? cell(`折價券 ${escapeHTML(o.coupon?.code || '')}`, '−' + money(o.discount)) : ''}${cell('總額', money(o.total), true)}</table>`;
-  const body = lines(['付款也完成了，謝謝你。', ...(toRoast ? ['需要現烘的咖啡，會照你選的焙度烘。'] : []), '約 3–7 個工作天出貨。', ...(o.frozenShipping !== undefined ? ['冷凍點心會另外裝一箱，用冷凍寄出。'] : [])])
-    + (link ? button(link, '查看訂單進度') + small('出貨後，會再寄信通知你。') : '')
+  const body = lines(['付款也完成了，謝謝您。', ...(toRoast ? ['需要現烘的咖啡，會照您選的焙度烘。'] : []), '約 3–7 個工作天出貨。', ...(o.frozenShipping !== undefined ? ['冷凍點心會另外裝一箱，用冷凍寄出。'] : [])])
+    + (link ? button(link, '查看訂單進度') + small('出貨後，會再寄信通知您。') : '')
     + `<p style="margin:28px 0 0;color:${MUTED};font-size:14px">訂單編號：${escapeHTML(o.id)}</p>` + table
     + facts([['收件人', o.customer.name], ['手機', o.customer.phone ? '末三碼 ' + String(o.customer.phone).slice(-3) : ''], [o.store ? '取貨門市' : '配送地址', o.customer.address], ['冷凍取貨門市', o.frozenStore ? `${o.frozenStore.name}（店號 ${o.frozenStore.id}）${o.frozenStore.address}` : ''], ['冷凍配送地址', o.frozenAddress], ['備註', o.customerNote]]);
-  return { subject: `一遇 訂單確認｜${o.id}`, html: letter(`${escapeHTML(o.customer.name)}，收到你的訂單了。`, body, site) };
+  return { subject: `一遇 訂單確認｜${o.id}`, html: letter(`${escapeHTML(o.customer.name)}，收到您的訂單了。`, body, site) };
 }
 
 export async function notifyOwner(text, env) {
@@ -119,8 +119,8 @@ export function orderProgressLabel(o) {
 export function orderListEmail(rows, site) {
   const date = iso => new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso));
   const items = rows.map(r => `<tr><td style="padding:14px 12px 14px 0;border-bottom:1px solid ${LINE_COLOR};font-size:15px">${escapeHTML(r.data.id)}<br><span style="color:${MUTED};font-size:14px">${escapeHTML(date(r.data.createdAt || r.created_at))}・${money(r.data.total)}<br>${escapeHTML(orderProgressLabel(r.data))}</span></td><td style="padding:14px 0;border-bottom:1px solid ${LINE_COLOR};text-align:right;white-space:nowrap;font-size:15px"><a href="${escapeHTML(orderLink(site, r.data.id, r.token))}" style="color:#8a5a2b">查看進度</a></td></tr>`).join('');
-  const body = lines(['這是你要查的訂單。', '點「查看進度」，就會打開那一筆。']) + `<table role="presentation" style="width:100%;border-collapse:collapse;margin:20px 0;border-top:1px solid ${LINE_COLOR}">${items}</table>` + small('如果不是你查的，可以不用理這封信。<br>連結請不要轉寄，打開就看得到訂單。');
-  return { subject: '一遇 訂單查詢｜你的訂單連結', html: letter('你在一遇的訂單', body, site) };
+  const body = lines(['這是您要查的訂單。', '點「查看進度」，就會打開那一筆。']) + `<table role="presentation" style="width:100%;border-collapse:collapse;margin:20px 0;border-top:1px solid ${LINE_COLOR}">${items}</table>` + small('如果不是您查的，可以不用理這封信。<br>連結請不要轉寄，打開就看得到訂單。');
+  return { subject: '一遇 訂單查詢｜您的訂單連結', html: letter('您在一遇的訂單', body, site) };
 }
 export async function notifyOrderList(email, rows, env) {
   if (!env.RESEND_API_KEY) return false;

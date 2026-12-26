@@ -34,17 +34,17 @@ window.COFFEE_CONTENT_MAP = [
     ] }
   ] },
   { id: 'store', name: '商店頁面', sources: [], edit: [['shop.html', '咖啡選購'], ['treats.html', '點心'], ['subscribe.html', '月費訂購']], note: '各商店頁最上方的標題與介紹。商品本身請到「商品管理」「點心管理」修改。', groups: [
-    { title: '下單後才烘焙（首頁與咖啡選購共用）', items: [['fresh.title', '標題', '下單後，才開始烘焙。'], ['fresh.copy', '說明', '我們不賣庫存豆。你買的每一包咖啡，都是收到訂單後才新鮮烘焙。活動送的豆子除外，是先烘好的。'], ['fresh.s1', '步驟 1', '收到訂單'], ['fresh.s2', '步驟 2', '新鮮烘焙'], ['fresh.s3', '步驟 3', '3–7 個工作天出貨']] },
-    { title: '下單後才烘焙（每個商品頁的價格下方）', items: [['fresh.line', '粗體字', '下單後才新鮮烘焙'], ['fresh.linenote', '說明', '不賣庫存豆，收到你的訂單後才為你現烘。']] },
+    { title: '下單後才烘焙（首頁與咖啡選購共用）', items: [['fresh.title', '標題', '下單後，才開始烘焙。'], ['fresh.copy', '說明', '我們不賣庫存豆。您買的每一包咖啡，都是收到訂單後才新鮮烘焙。活動送的豆子除外，是先烘好的。'], ['fresh.s1', '步驟 1', '收到訂單'], ['fresh.s2', '步驟 2', '新鮮烘焙'], ['fresh.s3', '步驟 3', '3–7 個工作天出貨']] },
+    { title: '下單後才烘焙（每個商品頁的價格下方）', items: [['fresh.line', '粗體字', '下單後才新鮮烘焙'], ['fresh.linenote', '說明', '不賣庫存豆，收到您的訂單後才為您現烘。']] },
     { title: '咖啡選購', items: [['shop.kicker', '英文小標', 'ROASTED COFFEE COLLECTION'], ['shop.title', '標題', '選一款，喜歡的風味。']] },
     { title: '點心', items: [['treats.kicker', '英文小標', 'HANDMADE TREATS'], ['treats.title', '標題', '配一口，剛剛好的甜。'], ['treats.intro', '介紹', '手作小點，與咖啡最好的相遇。\n點心為新鮮製作，下單後約 3–7 個工作天出貨，請盡早享用。'], ['treats.note', '點心列表下方說明', '圖片為示意。點心容易變質，不適用七天鑑賞期。寄錯、破損、變質或有其他瑕疵，請來信。']] },
-    { title: '月費訂購', items: [['subscribe.kicker', '英文小標', 'COFFEE SUBSCRIPTION'], ['subscribe.title', '標題', '讓好咖啡，按時來找你。'], ['subscribe.intro', '介紹', '每月固定寄出當季精選，可隨時取消。所有方案皆免運。']] },
+    { title: '月費訂購', items: [['subscribe.kicker', '英文小標', 'COFFEE SUBSCRIPTION'], ['subscribe.title', '標題', '讓好咖啡，按時來找您。'], ['subscribe.intro', '介紹', '每月固定寄出當季精選，可隨時取消。所有方案皆免運。']] },
     { title: '月費訂購・常見問題', items: [
       ['subscribe.faq.title', '標題', '常見問題'],
       ['subscribe.faq.q1', '問題 1', '可以隨時取消嗎？'], ['subscribe.faq.a1', '回答 1', '可以。來信或 LINE 告訴我們，在下次扣款日前取消，之後就不會再扣款；已扣款的當期會照常出貨。'],
       ['subscribe.faq.q2', '問題 2', '什麼時候扣款與出貨？'], ['subscribe.faq.a2', '回答 2', '首次於訂閱當下扣款，之後每期同一日自動以信用卡扣款，扣款後 3–7 天內出貨。'],
       ['subscribe.faq.q3', '問題 3', '月費方案要付運費嗎？'], ['subscribe.faq.a3', '回答 3', '不用，所有月費方案皆免運費。'],
-      ['subscribe.faq.q4', '問題 4', '可以換口味嗎？'], ['subscribe.faq.a4', '回答 4', '每期由烘豆師依季節挑選，你也可以隨時聯繫我們調整烘焙度偏好。']
+      ['subscribe.faq.q4', '問題 4', '可以換口味嗎？'], ['subscribe.faq.a4', '回答 4', '每期由烘豆師依季節挑選，您也可以隨時聯繫我們調整烘焙度偏好。']
     ] },
   ] },
   { id: 'checkout', name: '購物車', sources: [], edit: [['checkout.html', '購物車']], note: '購物車是空的時候，編輯頁面會同時顯示「空購物車」和結帳表單，兩邊都能直接修改。運費、免運門檻請到「商店與資料設定」修改。', groups: [
@@ -56,7 +56,7 @@ window.COFFEE_CONTENT_MAP = [
       ['checkout.form.delivery', '配送方式標題', '配送方式'], ['checkout.form.pay', '付款方式標題', '付款方式'],
       ['checkout.pay.credit', '付款按鈕：信用卡', '信用卡'],
       ['checkout.form.storeHint', '選擇門市按鈕旁說明', '開啟超商官方門市地圖，選好後會自動帶回。'], ['checkout.form.note', '欄位：備註', '備註（選填）'],
-      ['checkout.form.submit', '付款按鈕文字', '前往付款'], ['checkout.form.secure', '付款按鈕下方說明', '付款由綠界科技 ECPay 處理，本站不會經手你的卡號。']
+      ['checkout.form.submit', '付款按鈕文字', '前往付款'], ['checkout.form.secure', '付款按鈕下方說明', '付款由綠界科技 ECPay 處理，本站不會經手您的卡號。']
     ] },
     { title: '訂單明細（右側）', items: [
       ['checkout.sum.title', '標題', '訂單明細'], ['checkout.sum.count', '商品件數', '商品件數'], ['checkout.sum.subtotal', '商品小計', '商品小計'], ['checkout.sum.total', '應付總額', '應付總額']

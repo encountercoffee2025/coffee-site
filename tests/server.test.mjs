@@ -1079,7 +1079,7 @@ await check('paid email: event coffee is already roasted, so only paid coffee me
   const event = { name: '初遇', quantity: 1, price: 0, grams: 200, roast: 'light-medium+medium-dark' }, bean = { name: '耶加雪菲', quantity: 1, price: 380, grams: 200, roast: 'light-medium' };
   assert.doesNotMatch(customerEmail(order([event]), 'https://x.test').html, /選的焙度烘/);
   assert.match(customerEmail(order([event]), 'https://x.test').html, /約 3–7 個工作天出貨/);
-  assert.match(customerEmail(order([event, bean]), 'https://x.test').html, /照你選的焙度烘/);
+  assert.match(customerEmail(order([event, bean]), 'https://x.test').html, /照您選的焙度烘/);
 });
 
 console.log(`${results.length} server checks passed`);

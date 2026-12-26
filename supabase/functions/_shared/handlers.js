@@ -41,7 +41,7 @@ async function checkOneClaim(D, productId, customer) {
   const items = encodeURIComponent(JSON.stringify({ items: [{ productId }] }));
   for (let offset = 0; ; offset += PAGE) {
     const rows = await D.get(`orders?data=cs.${items}&status=neq.cancelled&select=id,customer:data->customer&order=id.asc&limit=${PAGE}&offset=${offset}`);
-    if (rows.some(r => sameBuyer(r.customer, customer))) throw Object.assign(new Error('這個活動每人限領一組，你已經有一筆訂單了。如果還沒付款，請到「查詢訂單」完成付款；未付款的訂單 30 分鐘後會自動取消'), { status: 409 });
+    if (rows.some(r => sameBuyer(r.customer, customer))) throw Object.assign(new Error('這個活動每人限領一組，您已經有一筆訂單了。如果還沒付款，請到「查詢訂單」完成付款；未付款的訂單 30 分鐘後會自動取消'), { status: 409 });
     if (rows.length < PAGE) return;
   }
 }
