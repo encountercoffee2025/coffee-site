@@ -19,8 +19,6 @@ html[data-style=wa] body[data-page=editorial] :is(.site-header,.shop-header) nav
 html[data-style=wa] body[data-page=checkout] :is(.site-header,.shop-header) nav>a[href="checkout.html"],
 html[data-style=wa] body[data-page=lookup] :is(.site-header,.shop-header) nav>a[href="orders.html"]{background-size:100% 1px;color:rgb(var(--ink))}
 
-/* 首頁主視覺：像掛軸一樣加一道內框 */
-html[data-style=wa] .coffee-hero::after{content:'';position:absolute;inset:22px;border:1px solid rgb(255 250 242 / .3);pointer-events:none;z-index:1}
 html[data-style=wa] .coffee-hero .hero-overlay{background:linear-gradient(180deg,rgb(20 18 15 / .1) 40%,rgb(20 18 15 / .5))}
 html[data-style=wa] .hero-video{filter:saturate(.82) contrast(.96)}
 html[data-style=wa][data-hero=f] .hero-buy{font-size:14px;letter-spacing:.32em;text-decoration:none;padding-bottom:8px;border-bottom:1px solid rgb(255 250 242 / .7);display:inline-flex;align-items:center;gap:12px;transition:gap .5s,opacity .3s}
@@ -80,7 +78,6 @@ html[data-style=wa] .site-footer .brand>small::after{background:rgb(var(--shu))}
 @media(max-width:767px){
   html[data-style=wa] .section-space{padding-block:76px}
   html[data-style=wa] .section-heading{margin-bottom:34px}
-  html[data-style=wa] .coffee-hero::after{inset:12px}
   html[data-style=wa] .section-heading h2,html[data-style=wa] main h1:not(#hero-title){font-size:25px}
   html[data-style=wa] .catalog-grid{gap:44px}
 }
